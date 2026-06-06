@@ -37,6 +37,9 @@ def write_frozen_manifest(
     geometry: dict[str, Any],
     radial_profile_path: Path,
     code_commit: str | None = None,
+    report_path: Path | None = None,
+    audit_report_path: Path | None = None,
+    build_audit_csv: Path | None = None,
 ) -> dict[str, Any]:
     manifest = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -53,6 +56,9 @@ def write_frozen_manifest(
         "source_amplitude": source_amplitude,
         "geometry": geometry,
         "radial_comparison_file": str(radial_profile_path),
+        "report_path": str(report_path) if report_path else "",
+        "audit_report_path": str(audit_report_path) if audit_report_path else "",
+        "build_audit_csv": str(build_audit_csv) if build_audit_csv else "",
         "warning": (
             "No lensing prediction has been generated yet. "
             "Later lensing/deflection stages must use this frozen τ-map only; "

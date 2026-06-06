@@ -1,6 +1,6 @@
 # Project plan — staged roadmap
 
-This document defines the implementation stages for the TDF_NGC2403 companion repository. **Current status: Stage 6 real 2D τ-map scaffold implemented; FITS staging pending; Stages 7–10 pending.**
+This document defines the implementation stages for the TDF_NGC2403 companion repository. **Current status: Stage 6B real 2D τ-map build/audit implemented; verified FITS staging pending locally; lensing/deflection prediction pending.**
 
 **Direction change:** Stage 6 follows the TDF paper **map route** (Σ_b → J_τ → τ → ∇τ → g). The previously proposed k-knot radial smoothing stage is **cancelled**.
 
@@ -73,6 +73,15 @@ This document defines the implementation stages for the TDF_NGC2403 companion re
 - [x] `scripts/stage_ngc2403_2d_data.py` wrapper
 - [x] `docs/ngc2403_2d_data_acquisition.md`
 - [ ] Real THINGS HI + IRAC FITS staged locally (operator task)
+
+## Stage 6B: Real τ-map build and audit
+
+- [x] `--build-map` requires verified FITS (refuses missing/rejected)
+- [x] Audit report and build audit CSV
+- [x] Frozen manifest with checksums and lensing warning
+- [x] Radial diagnostic comparison vs Stage 5 (parameter_count ≤ 1)
+- [ ] Production build on real NGC 2403 FITS (pending local staging)
+- [ ] No lensing prediction yet
 
 ## Stage 7: Frozen-map validation / radial projection audit
 

@@ -182,7 +182,18 @@ python -m src.data_ingestion.ngc2403_2d_acquire --config configs/ngc2403_tau_map
 python scripts/stage_ngc2403_2d_data.py --config configs/ngc2403_tau_map_2d.yaml --check
 ```
 
-See `docs/ngc2403_2d_data_acquisition.md`. **Stage 6 `--build-map` remains pending until FITS are verified.**
+See `docs/ngc2403_2d_data_acquisition.md`. **Stage 6B `--build-map` requires verified FITS** (run `--verify` first).
+
+### Stage 6B: Real build and audit
+
+After FITS are staged and verified:
+
+```bash
+python -m src.data_ingestion.ngc2403_2d_acquire --config configs/ngc2403_tau_map_2d.yaml --verify
+python -m src.tau_map_2d --config configs/ngc2403_tau_map_2d.yaml --build-map
+```
+
+Raw FITS remain **gitignored** — stage them locally only. **No lensing prediction has been made yet.**
 
 ### Generated files (after successful `--build-map`)
 
@@ -191,10 +202,12 @@ See `docs/ngc2403_2d_data_acquisition.md`. **Stage 6 `--build-map` remains pendi
 | `outputs/tables/ngc2403_tau_map_2d_source_inventory.csv` | FITS inventory |
 | `outputs/reports/ngc2403_tau_map_2d_data_status.md` | Data availability status |
 | `outputs/maps/ngc2403_tau_map_2d.fits` | Frozen τ-map |
-| `outputs/maps/ngc2403_frozen_tau_map_manifest.json` | Provenance manifest |
+| `outputs/maps/ngc2403_frozen_tau_map_manifest.json` | Frozen manifest (use unchanged for lensing) |
 | `outputs/reports/ngc2403_tau_map_2d_report.md` | Build report |
+| `outputs/reports/ngc2403_tau_map_2d_audit_report.md` | Stage 6B audit report |
+| `outputs/tables/ngc2403_tau_map_2d_build_audit.csv` | Build audit inventory |
 
-No lensing prediction in this stage.
+No lensing prediction in this stage. The frozen manifest must be used unchanged for later lensing/deflection tests.
 
 ## Validation and tests
 
@@ -267,9 +280,10 @@ python -m src.tau_map_2d --config configs/ngc2403_tau_map_2d.yaml --check-data
 - **Stage 3 (NFW/Burkert halo baselines):** complete
 - **Stage 4 (MOND/RAR baselines):** complete
 - **Stage 5 (raw τ-gradient reconstruction):** complete
-- **Stage 6 (real 2D τ-map scaffold):** implemented; FITS inputs pending until staged locally
-- **Stage 6A (2D FITS acquisition):** implemented
-- **Stages 7–10:** pending
+- **Stage 6 (real 2D τ-map scaffold):** complete
+- **Stage 6A (2D FITS acquisition):** complete
+- **Stage 6B (real τ-map build/audit):** implemented; requires verified local FITS
+- **Stages 7–10:** pending (lensing/deflection prediction not yet implemented)
 
 ## Documentation
 

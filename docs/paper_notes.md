@@ -27,7 +27,11 @@ The delay-time field τ(x, t) is related to observable accelerations through the
 - Agreement with rotation curves does not automatically validate lensing without a frozen-map test
 - Competing baryonic and modified-gravity explanations must be discussed fairly
 
-## Figure caption template (real 2D τ-map, Stage 6)
+## Figure caption template (real 2D τ-map, Stage 6B)
+
+> A first real-data 2D τ-map for NGC 2403 is constructed from verified public HI and IRAC baryonic FITS inputs by solving a static weak-field τ equation. The radial projection of the map is compared diagnostically to the SPARC-derived missing acceleration from Stage 5. The resulting map is frozen for later independent lensing/deflection tests. **This is not a final validation of TDF.** No lensing prediction has been generated.
+
+## Figure caption template (real 2D τ-map scaffold, Stage 6)
 
 > A first 2D τ-map is constructed from public baryonic map data by solving a static weak-field τ equation. The resulting map is frozen for later independent lensing/deflection tests. **This is not yet a final validation of TDF.** No lensing prediction has been generated.
 

@@ -50,6 +50,8 @@ outputs:
   radial_profile_csv: outputs/tables/ngc2403_tau_map_2d_radial_profile.csv
   metrics_csv: outputs/tables/ngc2403_tau_map_2d_metrics.csv
   report_md: outputs/reports/ngc2403_tau_map_2d_report.md
+  audit_report_md: outputs/reports/ngc2403_tau_map_2d_audit_report.md
+  build_audit_csv: outputs/tables/ngc2403_tau_map_2d_build_audit.csv
   maps:
     source_map_fits: outputs/maps/ngc2403_baryonic_source_map.fits
     tau_map_fits: outputs/maps/ngc2403_tau_map_2d.fits

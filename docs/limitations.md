@@ -1,11 +1,12 @@
 # Limitations
 
-## Current limitations (through Stage 6)
+## Current limitations (through Stage 6B)
 
-- **FITS staging required** — map cannot be interpreted until real HI + IRAC files are verified (Stage 6A)
-- **First real 2D τ-map** — normalized baryonic proxy; physical unit calibration incomplete
+- **FITS staging required** — production `--build-map` refuses missing or unverified HI + IRAC files
+- **Physical unit calibration** — normalized HI + IRAC source map is a dimensionless proxy; WCS/reprojection may differ between surveys
+- **First real 2D τ-map** — radial comparison is diagnostic only; not a final TDF claim
 - **Raw τ-gradient only (Stage 5)** — no radial k-knot smoothing
-- **No lensing prediction yet** — frozen map must not be retuned for lensing later
+- **No lensing prediction yet** — frozen map must not be retuned for lensing later; no separate lensing-only τ-field
 - **Fixed M/L, fixed κ_τ/μ_τ/K_g** in Stage 6 config
 - **Single galaxy** — NGC 2403 only
 - **This stage cannot support a TDF claim**

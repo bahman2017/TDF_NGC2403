@@ -105,7 +105,10 @@ Check data:
 ```bash
 python -m src.data_ingestion.ngc2403_2d_acquire --config configs/ngc2403_tau_map_2d.yaml --check
 python -m src.data_ingestion.ngc2403_2d_acquire --config configs/ngc2403_tau_map_2d.yaml --verify
+python -m src.tau_map_2d --config configs/ngc2403_tau_map_2d.yaml --build-map
 ```
+
+After verification, checksums are recorded in `outputs/tables/ngc2403_tau_map_2d_source_inventory.csv` and the Stage 6B audit CSV when `--build-map` succeeds. Citation text for preferred archives is in the source registry YAML.
 
 Full guide: `docs/ngc2403_2d_data_acquisition.md`
 

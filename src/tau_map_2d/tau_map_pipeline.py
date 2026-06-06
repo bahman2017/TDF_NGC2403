@@ -18,6 +18,13 @@ import yaml
 from src.data_ingestion.fits_maps import write_fits_map
 from src.data_ingestion.map_sources import load_registry, resolve_path, sha256_file
 from src.data_ingestion.ngc2403_2d_acquire import run_check as run_acquire_check
+from src.data_ingestion.ngc2403_2d_acquire import run_verify as run_acquire_verify
+from src.tau_map_2d.build_audit import (
+    AUDIT_COLUMNS,
+    build_audit_rows,
+    validate_frozen_manifest,
+    write_audit_report,
+)
 from src.tau_map_2d.freeze import write_frozen_manifest
 from src.tau_map_2d.grid_geometry import (
     GridGeometry,
@@ -210,12 +217,14 @@ def _plot_maps(
 
 def run_build_map(config_path: Path, *, repo_root: Path | None = None) -> dict[str, Path]:
     root = repo_root or REPO_ROOT
-    check = run_check_data(config_path, repo_root=root)
-    if not check["ready"]:
+    verify = run_acquire_verify(config_path, repo_root=root)
+    if not verify["ready"]:
         raise FileNotFoundError(
-            "Required real FITS inputs missing. See "
-            f"{check['data_status_md']} and inventory {check['inventory_csv']}"
+            "Required verified FITS inputs missing or rejected. Run:\n"
+            "  python -m src.data_ingestion.ngc2403_2d_acquire --config configs/ngc2403_tau_map_2d.yaml --verify\n"
+            f"See {verify['data_status_md']} and {verify['inventory_csv']}"
         )
+    inventory = verify.get("inventory", [])
 
     cfg_text = config_path.read_text(encoding="utf-8")
     cfg = yaml.safe_load(cfg_text)
@@ -320,6 +329,8 @@ def run_build_map(config_path: Path, *, repo_root: Path | None = None) -> dict[s
     radial_csv = resolve_path(out["radial_profile_csv"], root)
     metrics_csv = resolve_path(out["metrics_csv"], root)
     report_md = resolve_path(out["report_md"], root)
+    audit_md = resolve_path(out.get("audit_report_md", "outputs/reports/ngc2403_tau_map_2d_audit_report.md"), root)
+    audit_csv = resolve_path(out.get("build_audit_csv", "outputs/tables/ngc2403_tau_map_2d_build_audit.csv"), root)
 
     write_csv(radial_csv, profile, RADIAL_PROFILE_COLUMNS)
     frozen_sha = sha256_file(map_paths["tau_map_fits"])
@@ -379,7 +390,14 @@ def run_build_map(config_path: Path, *, repo_root: Path | None = None) -> dict[s
         },
         radial_profile_path=radial_csv,
         code_commit=git_commit_hash(root),
+        report_path=report_md,
+        audit_report_path=audit_md,
+        build_audit_csv=audit_csv,
     )
+
+    manifest_errors = validate_frozen_manifest(map_paths["frozen_manifest_json"])
+    if manifest_errors:
+        raise RuntimeError("Frozen manifest validation failed: " + "; ".join(manifest_errors))
 
     _write_build_report(
         report_md,
@@ -391,10 +409,43 @@ def run_build_map(config_path: Path, *, repo_root: Path | None = None) -> dict[s
         amplitude=amplitude,
         amp_mode=amp_mode,
         metrics=metrics,
-        map_paths=map_paths,
+        map_paths={**map_paths, "report_md": report_md, "radial_profile_csv": radial_csv, "metrics_csv": metrics_csv},
         manifest=manifest,
         repo_root=root,
     )
+
+    write_audit_report(
+        audit_md,
+        galaxy_id=galaxy_id,
+        hi_path=hi_path,
+        ir_path=ir_path,
+        inventory=inventory,
+        geom=geom,
+        tf_cfg=tf_cfg,
+        sm_cfg=sm_cfg,
+        amplitude=amplitude,
+        amp_mode=amp_mode,
+        metrics=metrics,
+        profile=profile,
+        manifest=manifest,
+        map_paths={
+            **map_paths,
+            "report_md": report_md,
+            "radial_profile_csv": radial_csv,
+            "metrics_csv": metrics_csv,
+        },
+        audit_csv=audit_csv,
+        repo_root=root,
+    )
+
+    audit_rows = build_audit_rows(
+        galaxy_id=galaxy_id,
+        inventory=inventory,
+        map_paths=map_paths,
+        manifest_path=map_paths["frozen_manifest_json"],
+        report_path=report_md,
+    )
+    write_csv(audit_csv, audit_rows, AUDIT_COLUMNS)
 
     run_acquire_check(config_path, repo_root=root, map_built=True)
 
@@ -402,6 +453,8 @@ def run_build_map(config_path: Path, *, repo_root: Path | None = None) -> dict[s
         "radial_profile_csv": radial_csv,
         "metrics_csv": metrics_csv,
         "report_md": report_md,
+        "audit_report_md": audit_md,
+        "build_audit_csv": audit_csv,
         **map_paths,
         **fig_paths,
     }

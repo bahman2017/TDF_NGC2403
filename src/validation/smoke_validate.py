@@ -94,6 +94,7 @@ REQUIRED_FILES = [
     "src/tau_map_2d/tau_map_pipeline.py",
     "src/tau_map_2d/radial_projection.py",
     "src/tau_map_2d/freeze.py",
+    "src/tau_map_2d/build_audit.py",
     "src/tau_map_2d/__main__.py",
     "tests/test_map_sources.py",
     "tests/test_fits_maps.py",
@@ -102,6 +103,8 @@ REQUIRED_FILES = [
     "tests/test_tau_2d_radial_projection.py",
     "tests/test_tau_2d_freeze.py",
     "tests/test_tau_map_2d_pipeline.py",
+    "tests/test_tau_map_2d_real_build_guards.py",
+    "tests/test_tau_map_2d_audit_outputs.py",
     "docs/ngc2403_2d_data_acquisition.md",
     "scripts/stage_ngc2403_2d_data.py",
     "src/data_ingestion/ngc2403_2d_acquire.py",
@@ -190,6 +193,8 @@ STAGE6_OUTPUTS = [
     "outputs/tables/ngc2403_tau_map_2d_radial_profile.csv",
     "outputs/tables/ngc2403_tau_map_2d_metrics.csv",
     "outputs/reports/ngc2403_tau_map_2d_report.md",
+    "outputs/reports/ngc2403_tau_map_2d_audit_report.md",
+    "outputs/tables/ngc2403_tau_map_2d_build_audit.csv",
     "outputs/maps/ngc2403_tau_map_2d.fits",
     "outputs/maps/ngc2403_frozen_tau_map_manifest.json",
     "outputs/figures/ngc2403_tau_map_2d.png",
@@ -428,7 +433,7 @@ def check_stage6_outputs(repo_root: Path | None = None) -> tuple[list[str], list
     errors: list[str] = []
     warnings: list[str] = []
 
-    map_fits = root / STAGE6_OUTPUTS[5]
+    map_fits = root / STAGE6_OUTPUTS[7]
     if not map_fits.is_file():
         inv = root / STAGE6_OUTPUTS[0]
         status = root / STAGE6_OUTPUTS[1]
@@ -459,16 +464,24 @@ def check_stage6_outputs(repo_root: Path | None = None) -> tuple[list[str], list
         if "not a final tdf claim" not in text:
             errors.append("Stage 6 report missing TDF-claim disclaimer")
 
-    manifest_path = root / STAGE6_OUTPUTS[6]
+    audit_path = root / STAGE6_OUTPUTS[5]
+    if audit_path.is_file():
+        audit_text = audit_path.read_text(encoding="utf-8").lower()
+        if "no lensing prediction" not in audit_text:
+            errors.append("Stage 6B audit report missing no-lensing disclaimer")
+        if "not a final tdf" not in audit_text:
+            errors.append("Stage 6B audit report missing TDF-claim disclaimer")
+
+    manifest_path = root / STAGE6_OUTPUTS[8]
     if manifest_path.is_file():
         with manifest_path.open(encoding="utf-8") as fh:
             manifest = json.load(fh)
         if "lensing" not in manifest.get("warning", "").lower():
             errors.append("frozen manifest missing lensing warning")
 
-    fig_path = root / STAGE6_OUTPUTS[7]
+    fig_path = root / STAGE6_OUTPUTS[9]
     if fig_path.is_file() and fig_path.stat().st_size < 100:
-        errors.append(f"{STAGE6_OUTPUTS[7]} appears empty")
+        errors.append(f"{STAGE6_OUTPUTS[9]} appears empty")
 
     return errors, warnings
 
