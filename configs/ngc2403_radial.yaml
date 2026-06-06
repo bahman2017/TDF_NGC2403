@@ -1,0 +1,54 @@
+# NGC 2403 radial pipeline configuration (placeholder — Stage 0 bootstrap)
+# Used for: data paths, baselines, τ-gradient reconstruction, regularization, validation
+
+galaxy:
+  name: NGC2403
+  common_name: "NGC 2403"
+  distance_mpc: 3.2          # placeholder; update from literature in Stage 1
+  inclination_deg: 62.0      # placeholder
+
+input:
+  rotation_curve: data/processed/ngc2403_rotation_curve.csv
+  baryonic_curve: data/processed/ngc2403_baryonic.csv
+  metadata: data/processed/ngc2403_provenance.json
+
+output:
+  tables_dir: outputs/tables
+  figures_dir: outputs/figures
+  reports_dir: outputs/reports
+  processed_dir: data/processed
+  tau_radial_profile: data/processed/ngc2403_tau_radial.csv
+
+tdf:
+  # Gravitational projection coefficient — placeholder until calibrated
+  K_g: 1.0
+  K_g_units: "placeholder"
+  tau_boundary_condition: "tau_r0_zero"  # e.g. tau(r_min) = 0
+
+smoothing:
+  method: "placeholder"        # e.g. spline, tikhonov, gaussian_process
+  regularization_strength: null
+  enforce_monotonic_dtau: false
+
+baselines:
+  baryonic_only: true
+  nfw: true
+  burkert: true
+  mond_rar: false              # optional Stage 4
+
+fitting:
+  radial_min_kpc: 0.5
+  radial_max_kpc: null         # use full extent of data
+  weight_by_uncertainty: true
+  optimizer: "placeholder"
+
+validation:
+  holdout_fraction: 0.2
+  holdout_method: "radial_bins"  # hold out outer radial bins
+  random_seed: 42
+  track_parameter_counts: true
+  metrics:
+    - chi2
+    - aic
+    - bic
+    - rmse_velocity

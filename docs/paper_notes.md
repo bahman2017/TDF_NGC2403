@@ -1,0 +1,40 @@
+# Paper notes — conservative wording
+
+Draft language for manuscripts and figure captions. Adjust when results exist; do not overclaim in bootstrap stage.
+
+## One-sentence summary (recommended)
+
+> NGC 2403 is used as a reproducible SPARC-style test case for evaluating whether the missing acceleration normally modeled with a dark matter halo can be reconstructed as a smooth, regularized τ-geometry, and whether the same frozen τ-map produces lensing/deflection predictions consistent with observational constraints.
+
+## Abstract framing (template)
+
+We present a reproducible computational pipeline applying the Time-Delay Field (TDF) framework to the nearby spiral NGC 2403. Using public rotation-curve and baryonic mass data, we compare baryonic-only, standard halo (NFW, Burkert), and optional MOND/RAR baselines against a τ-geometry reconstruction in which missing acceleration is parameterized as \(a_{\mathrm{miss}} = K_g \, d\tau/dr\). After regularizing the radial τ-profile and extending it to a constrained two-dimensional map, we **freeze** the τ-field and examine lensing/deflection predictions from \(g_\tau = -K_g \nabla\tau\). We do **not** claim that TDF eliminates the need for dark matter; we report whether a single smooth τ-field can simultaneously describe dynamical and lensing constraints for this galaxy.
+
+## Methods — notation paragraph
+
+The delay-time field τ(x, t) is related to observable accelerations through the gravitational projection coefficient \(K_g\). Dynamical stiffness in the two-dimensional field equation is denoted \(\kappa_\tau\). We use distinct symbols for projection (\(K_g\)) and stiffness (\(\kappa_\tau\)) to prevent confusion.
+
+## Results section — discipline
+
+- Report parameter counts for every model
+- Show holdout or independent radial bins where possible
+- State when lensing data are insufficient for a strong test
+- Use "consistent with" rather than "proves" or "confirms absence of dark matter"
+
+## Discussion — what we are not claiming
+
+- TDF on one galaxy does not falsify ΛCDM globally
+- Agreement with rotation curves does not automatically validate lensing without a frozen-map test
+- Competing baryonic and modified-gravity explanations must be discussed fairly
+
+## Figure caption template (radial, future)
+
+> Radial reconstruction for NGC 2403. Observed rotation curve (points), baryonic contribution (dashed), and TDF τ-model (solid). Missing acceleration inferred as \(a_{\mathrm{miss}} = [v_{\mathrm{obs}}^2 - v_{\mathrm{bar}}^2]/r\) and compared to \(K_g \, d\tau/dr\) from the regularized profile. NFW/Burkert baselines shown for comparison; parameter counts in Table X.
+
+## Figure caption template (lensing, future)
+
+> Deflection predictions from the **frozen** two-dimensional τ-map (Stage 8), with no additional lensing-specific tuning. Compare to available constraints (Table Y). Limitations of weak-lensing data for NGC 2403 are noted in the caption.
+
+## Keywords (suggested)
+
+NGC 2403, rotation curves, Time-Delay Field, τ-geometry, reproducibility, SPARC, missing acceleration

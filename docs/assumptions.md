@@ -1,0 +1,49 @@
+# Assumptions
+
+Initial working assumptions for TDF_NGC2403. Revise as stages add empirical constraints.
+
+## Radial reconstruction first
+
+- Stage 5–6 operate in spherical/cylindrical symmetry: \(\tau = \tau(r)\)
+- 2D map (Stage 8) must be consistent with the regularized radial profile, not independent
+
+## No separate dark matter halo in TDF path
+
+- TDF reconstruction interprets \(a_{\mathrm{miss}}\) via \(K_g \, d\tau/dr\)
+- NFW/Burkert fits (Stage 3) are **comparison baselines**, not part of the TDF forward model
+
+## Single τ-field for dynamics and lensing
+
+- No separate lensing-only τ-field
+- Lensing deflections derive from the **same** frozen \(\tau(x,y)\) used for rotation-curve reconstruction
+- Do not retune TDF parameters differently for dynamics vs. lensing
+
+## Fair baseline comparison
+
+- TDF models must be compared against baryonic-only, NFW, Burkert, and (optionally) MOND/RAR on equal footing
+- Same data, same radial range, same uncertainty treatment where possible
+
+## Parameter counting
+
+- Every fitted model records number of free parameters
+- Prefer information criteria (AIC/BIC) or holdout metrics in addition to χ²
+
+## K_g normalization
+
+- Bootstrap config uses a placeholder \(K_g\)
+- Final value must be documented with units and physical interpretation before publication
+
+## Smoothing / regularization
+
+- Radial \(\tau(r)\) requires explicit regularization (method in config)
+- Assumption: missing acceleration is representable by a **smooth** τ-gradient; sharp features may indicate model failure or bad data
+
+## Axisymmetry (Stage 8)
+
+- Default 2D extension is axisymmetric unless config enables otherwise
+- Document departure from axisymmetry if warps or bars become relevant
+
+## Units
+
+- Radii in kpc, velocities in km/s, accelerations in SI or natural units as documented in processed tables
+- Consistent unit conversion in all stages

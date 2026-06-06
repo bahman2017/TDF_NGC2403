@@ -1,0 +1,40 @@
+# NGC 2403 constrained 2D τ-map configuration (placeholder — Stage 0 bootstrap)
+# Stage 8: extend regularized radial τ(r) to τ(x,y)
+
+galaxy:
+  name: NGC2403
+
+input:
+  radial_tau_profile: data/processed/ngc2403_tau_radial.csv
+  radial_config: configs/ngc2403_radial.yaml
+  baryonic_surface_density: data/processed/ngc2403_baryonic_2d_placeholder.fits
+
+output:
+  tau_map_frozen: data/processed/ngc2403_tau_map_2d.fits
+  figures_dir: outputs/figures
+  reports_dir: outputs/reports
+
+field_equation:
+  # κ_τ ∇²τ - V'(τ) = J_τ
+  kappa_tau: 1.0               # dynamical stiffness — placeholder
+  potential_V: "placeholder"   # V(τ) form to be specified in theory docs
+  source_J_tau: "placeholder"
+
+geometry:
+  axisymmetric: true
+  grid_nx: 128
+  grid_ny: 128
+  extent_kpc: 30.0
+  pixel_scale_kpc: null        # derived from extent and grid
+
+constraints:
+  match_radial_profile: true   # τ(r) must match Stage 6 output at all azimuths
+  boundary_condition: "placeholder"
+
+tdf:
+  K_g: 1.0                     # must match frozen value from radial stage
+  use_same_K_g_as_radial: true
+
+smoothing:
+  spatial_regularization: "placeholder"
+  regularization_strength: null

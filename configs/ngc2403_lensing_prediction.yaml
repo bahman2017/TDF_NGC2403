@@ -1,0 +1,37 @@
+# NGC 2403 lensing / deflection prediction (placeholder — Stage 0 bootstrap)
+# Stage 9: predictions from FROZEN τ-map — no lensing-specific retuning
+
+galaxy:
+  name: NGC2403
+
+input:
+  frozen_tau_map: data/processed/ngc2403_tau_map_2d.fits
+  tau_map_config: configs/ngc2403_tau_map_2d.yaml
+  radial_config: configs/ngc2403_radial.yaml
+
+output:
+  deflection_angles: outputs/tables/ngc2403_deflection.csv
+  lensing_figures_dir: outputs/figures/lensing
+  reports_dir: outputs/reports
+
+tdf:
+  K_g: 1.0                     # same as radial/2D — g_tau = -K_g ∇τ
+  use_same_K_g_as_radial: true
+  no_lensing_only_tau_field: true
+  no_refit_for_lensing: true   # frozen map only
+
+lensing:
+  # g_tau(x,y) = -K_g ∇τ(x,y)
+  observer_distance_mpc: 3.2
+  line_of_sight: "placeholder"
+  deflection_units: "arcsec"
+
+observational_constraints:
+  # NGC 2403 has limited strong lensing; document available checks
+  compare_to_literature: true
+  constraint_table: data/processed/ngc2403_lensing_constraints_placeholder.csv
+  note: "Weak constraints expected; state limitations in report"
+
+validation:
+  consistency_check_radial: true  # lensing-derived accelerations vs rotation curve
+  report_if_insufficient_data: true
