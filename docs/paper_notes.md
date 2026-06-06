@@ -27,6 +27,10 @@ The delay-time field τ(x, t) is related to observable accelerations through the
 - Agreement with rotation curves does not automatically validate lensing without a frozen-map test
 - Competing baryonic and modified-gravity explanations must be discussed fairly
 
+## Figure caption template (raw τ-gradient, Stage 5)
+
+> NGC 2403 raw radial τ-gradient reconstructed from missing acceleration at fixed \(K_g = 1\) (normalization convention) and \(\tau(r_{\min}) = 0\). **No smoothing, regularization, 2D τ-map, or lensing prediction was performed.** This is a direct reconstruction check only, not a final TDF claim and not a comparison victory over NFW.
+
 ## Figure caption template (MOND/RAR baselines, Stage 4)
 
 > NGC 2403 rotation curve compared to canonical RAR and MOND baselines at fixed a₀ = g† = 1.2×10⁻¹⁰ m/s² and fixed M/L = 0.5. The MOND/RAR baseline provides an additional non-halo comparison for future τ-geometry evaluation. **No τ-field was fit; no a₀ was fitted.**

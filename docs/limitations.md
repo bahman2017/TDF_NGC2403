@@ -1,15 +1,17 @@
 # Limitations
 
-## Current limitations (through Stage 4)
+## Current limitations (through Stage 5)
 
+- **Raw τ-gradient only** — direct algebraic reconstruction; no smoothing or regularization
+- **K_g = 1 normalization** — not a calibrated physical constant in this stage
 - **MOND/RAR radial algebraic only** — canonical fixed a₀/g†; no a₀ fitting, no EFE
-- **No τ reconstruction** — missing acceleration not yet modeled as τ-geometry
 - **Halo baselines** — effective NFW/Burkert forms; no c–M priors
 - **Fixed M/L** — no stellar population or inclination fitting
 - **Single galaxy** — NGC 2403 only
+- **No 2D τ-map or lensing** in Stage 5
 - **This stage cannot support a TDF claim**
 
-## Stages 2–4 cannot support a TDF claim
+## Stages 2–5 cannot support a TDF claim
 
 The baryonic-only baseline quantifies rotation-curve residuals only. It does **not**:
 

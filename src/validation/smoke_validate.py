@@ -78,6 +78,12 @@ REQUIRED_FILES = [
     "tests/test_mond_rar.py",
     "tests/test_mond_baseline.py",
     "tests/test_stage4_model_comparison.py",
+    "src/tau_reconstruction/tau_gradient.py",
+    "src/tau_reconstruction/radial_reconstruction.py",
+    "src/tau_reconstruction/__main__.py",
+    "tests/test_tau_gradient.py",
+    "tests/test_tau_radial_reconstruction.py",
+    "tests/test_stage5_tau_outputs.py",
     "data/raw/sparc/README.md",
 ]
 
@@ -131,6 +137,18 @@ STAGE4_OUTPUTS = [
     "outputs/figures/ngc2403_mond_rar_rotation_curve.png",
     "outputs/figures/ngc2403_mond_rar_residuals.png",
     "outputs/figures/ngc2403_model_comparison_stage4.png",
+]
+
+TAU_COMMAND = "python -m src.tau_reconstruction --config configs/ngc2403_radial.yaml"
+
+STAGE5_OUTPUTS = [
+    "outputs/tables/ngc2403_tau_gradient_profile.csv",
+    "outputs/tables/ngc2403_tau_reconstruction_metrics.csv",
+    "outputs/reports/ngc2403_tau_gradient_report.md",
+    "outputs/figures/ngc2403_tau_gradient.png",
+    "outputs/figures/ngc2403_tau_profile_raw.png",
+    "outputs/figures/ngc2403_tau_reconstructed_rotation_check.png",
+    "outputs/figures/ngc2403_tau_missing_acceleration_check.png",
 ]
 
 
@@ -318,6 +336,48 @@ def check_stage4_outputs(repo_root: Path | None = None) -> tuple[list[str], list
     return errors, warnings
 
 
+def check_stage5_outputs(repo_root: Path | None = None) -> tuple[list[str], list[str]]:
+    """Return (errors, warnings) for Stage 5 τ-gradient artifacts."""
+    root = repo_root or REPO_ROOT
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    missing = [rel for rel in STAGE5_OUTPUTS if not (root / rel).is_file()]
+    if missing:
+        warnings.extend(
+            [
+                "Stage 5 τ-gradient outputs not found. Run:",
+                f"    {TAU_COMMAND}",
+                "  Missing:",
+                *[f"    - {rel}" for rel in missing],
+            ]
+        )
+        return errors, warnings
+
+    profile_path = root / STAGE5_OUTPUTS[0]
+    with profile_path.open(newline="", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    if not rows:
+        errors.append(f"{STAGE5_OUTPUTS[0]} has no data rows")
+
+    report_path = root / STAGE5_OUTPUTS[2]
+    report_text = report_path.read_text(encoding="utf-8").lower()
+    if "no smoothing" not in report_text:
+        errors.append("τ-gradient report missing no-smoothing disclaimer")
+    if "no 2d" not in report_text and "2d τ-map" not in report_text:
+        errors.append("τ-gradient report missing no-2D-map disclaimer")
+    if "no lensing" not in report_text:
+        errors.append("τ-gradient report missing no-lensing disclaimer")
+    if "not a final tdf claim" not in report_text and "not support a final tdf claim" not in report_text:
+        errors.append("τ-gradient report missing TDF-claim disclaimer")
+
+    for fig_rel in STAGE5_OUTPUTS[3:]:
+        if (root / fig_rel).stat().st_size < 100:
+            errors.append(f"{fig_rel} appears empty or corrupt")
+
+    return errors, warnings
+
+
 def run_validation(
     repo_root: Path | None = None,
     *,
@@ -325,6 +385,7 @@ def run_validation(
     require_stage2: bool = True,
     require_stage3: bool = True,
     require_stage4: bool = True,
+    require_stage5: bool = True,
 ) -> tuple[bool, list[str], list[str]]:
     """Run all checks. Returns (ok, errors, warnings)."""
     root = repo_root or REPO_ROOT
@@ -335,6 +396,9 @@ def run_validation(
         return (False, errors, warnings)
 
     stage1_errors, stage1_warnings = check_stage1_outputs(root)
+    stage2_warnings: list[str] = []
+    stage3_warnings: list[str] = []
+    stage4_warnings: list[str] = []
     warnings.extend(stage1_warnings)
     if require_stage1 and stage1_warnings:
         errors.append(f"Stage 1 outputs missing. Run: {INGESTION_COMMAND}")
@@ -360,6 +424,19 @@ def run_validation(
         if require_stage4 and stage4_warnings:
             errors.append(f"Stage 4 outputs missing. Run: {MOND_COMMAND}")
         errors.extend(stage4_errors)
+
+    if (
+        not errors
+        and not stage1_warnings
+        and not stage2_warnings
+        and not stage3_warnings
+        and not stage4_warnings
+    ):
+        stage5_errors, stage5_warnings = check_stage5_outputs(root)
+        warnings.extend(stage5_warnings)
+        if require_stage5 and stage5_warnings:
+            errors.append(f"Stage 5 outputs missing. Run: {TAU_COMMAND}")
+        errors.extend(stage5_errors)
 
     return (len(errors) == 0, errors, warnings)
 
@@ -388,6 +465,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Do not require Stage 4 MOND/RAR outputs",
     )
+    parser.add_argument(
+        "--skip-stage5",
+        action="store_true",
+        help="Do not require Stage 5 τ-gradient outputs",
+    )
     args = parser.parse_args(argv)
 
     if args.structure_only:
@@ -405,6 +487,7 @@ def main(argv: list[str] | None = None) -> int:
         require_stage2=not args.skip_stage2,
         require_stage3=not args.skip_stage3,
         require_stage4=not args.skip_stage4,
+        require_stage5=not args.skip_stage5,
     )
 
     for msg in warnings:
@@ -416,15 +499,17 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  - {msg}", file=sys.stderr)
         return 1
 
-    if any("Stage 4" in w for w in warnings):
-        if any("Stage 3" in w for w in warnings):
-            print("Smoke validation PASSED: repository structure through Stage 2 outputs OK.")
+    if any("Stage 5" in w for w in warnings):
+        if any("Stage 4" in w for w in warnings):
+            print("Smoke validation PASSED: repository structure, Stages 1–3 outputs OK.")
+        elif any("Stage 3" in w for w in warnings):
+            print("Smoke validation PASSED: repository structure, Stages 1–2 outputs OK.")
         elif any("Stage 2" in w for w in warnings):
             print("Smoke validation PASSED: repository structure and Stage 1 outputs OK.")
         else:
-            print("Smoke validation PASSED: repository structure, Stages 1–3 outputs OK.")
+            print("Smoke validation PASSED: repository structure, Stages 1–4 outputs OK.")
     else:
-        print("Smoke validation PASSED: repository structure, Stages 1–4 outputs OK.")
+        print("Smoke validation PASSED: repository structure, Stages 1–5 outputs OK.")
     return 0
 
 

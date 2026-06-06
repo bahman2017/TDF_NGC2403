@@ -46,6 +46,8 @@ Hence the reconstruction identity:
 
 Integration (with boundary condition specified in config/assumptions) yields \(\tau(r)\).
 
+**Stage 5 (implemented):** raw direct reconstruction with cumulative trapezoidal integration, \(\tau(r_{\min}) = 0\), \(K_g^{\mathrm{internal}} = 1\). No smoothing or regularization. Later stages may smooth or extend to 2D.
+
 ## Two-dimensional field equation (later stages)
 
 For the constrained 2D τ-map:

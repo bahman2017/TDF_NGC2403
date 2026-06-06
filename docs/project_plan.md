@@ -1,6 +1,6 @@
 # Project plan — staged roadmap
 
-This document defines the implementation stages for the TDF_NGC2403 companion repository. **Current status: Stage 4 complete (MOND/RAR baselines); Stages 5–10 pending.**
+This document defines the implementation stages for the TDF_NGC2403 companion repository. **Current status: Stage 5 complete (raw τ-gradient reconstruction); Stages 6–10 pending.**
 
 ## Stage 0: Repository bootstrap
 
@@ -44,9 +44,12 @@ This document defines the implementation stages for the TDF_NGC2403 companion re
 
 ## Stage 5: τ-gradient reconstruction
 
-- From missing acceleration: \(a_{\mathrm{miss}}(r) = K_g \, d\tau/dr\)
-- Reconstruct \(d\tau/dr\) and integrate to radial \(\tau(r)\) profile
-- Use \(K_g\) normalization from config (placeholder until calibrated)
+- [x] \(a_{\mathrm{miss}} = (v_{\mathrm{obs}}^2 - v_{\mathrm{bar}}^2)/r\)
+- [x] \(d\tau/dr = a_{\mathrm{miss}}/K_g\) with \(K_g = 1\) normalization convention
+- [x] Cumulative trapezoid integration; \(\tau(r_{\min}) = 0\)
+- [x] Raw profile, metrics, figures, report (no smoothing)
+- [x] CLI: `python -m src.tau_reconstruction --config configs/ngc2403_radial.yaml`
+- [ ] No smoothing, regularization, 2D map, or lensing in this stage
 
 ## Stage 6: Radial τ-profile smoothing / regularization
 

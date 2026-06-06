@@ -315,3 +315,120 @@ def plot_mond_rar_model_comparison(
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)
+
+
+def plot_tau_gradient(
+    path: Path,
+    *,
+    radius_kpc: Sequence[float],
+    tau_gradient: Sequence[float],
+    galaxy_id: str = "NGC2403",
+) -> None:
+    _ensure_parent(path)
+    fig, ax = plt.subplots(figsize=(8, 5))
+    ax.plot(radius_kpc, tau_gradient, "o-", color="C0", markersize=4, label=r"$d\tau/dr$ (raw)")
+    ax.set_xlabel("Radius (kpc)")
+    ax.set_ylabel(r"$d\tau/dr$ (internal kpc$^{-1}$)")
+    ax.set_title(f"{galaxy_id}: raw τ-gradient")
+    ax.legend(loc="best", fontsize=9)
+    ax.grid(True, alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def plot_tau_profile_raw(
+    path: Path,
+    *,
+    radius_kpc: Sequence[float],
+    tau_raw: Sequence[float],
+    galaxy_id: str = "NGC2403",
+) -> None:
+    _ensure_parent(path)
+    fig, ax = plt.subplots(figsize=(8, 5))
+    ax.plot(radius_kpc, tau_raw, "s-", color="C2", markersize=4, label=r"$\tau(r)$ raw ($\tau(r_{\min})=0$)")
+    ax.set_xlabel("Radius (kpc)")
+    ax.set_ylabel(r"$\tau$ (internal)")
+    ax.set_title(f"{galaxy_id}: cumulative raw τ profile")
+    ax.legend(loc="best", fontsize=9)
+    ax.grid(True, alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def plot_tau_reconstructed_rotation_check(
+    path: Path,
+    *,
+    radius_kpc: Sequence[float],
+    v_obs_kms: Sequence[float],
+    v_obs_err_kms: Sequence[float],
+    v_bar_kms: Sequence[float],
+    v_model_from_tau_kms: Sequence[float],
+    galaxy_id: str = "NGC2403",
+) -> None:
+    _ensure_parent(path)
+    fig, ax = plt.subplots(figsize=(8, 5))
+    ax.errorbar(
+        radius_kpc,
+        v_obs_kms,
+        yerr=v_obs_err_kms,
+        fmt="o",
+        color="black",
+        ecolor="gray",
+        capsize=2,
+        label=r"$v_{\mathrm{obs}}$",
+        zorder=5,
+    )
+    ax.plot(radius_kpc, v_bar_kms, "--", color="C1", label=r"$v_{\mathrm{bar}}$")
+    ax.plot(
+        radius_kpc,
+        v_model_from_tau_kms,
+        "-",
+        color="C0",
+        label=r"$v_{\mathrm{model}}$ from raw $\tau$",
+    )
+    ax.set_xlabel("Radius (kpc)")
+    ax.set_ylabel("Circular velocity (km/s)")
+    ax.set_title(f"{galaxy_id}: τ reconstruction rotation check")
+    ax.legend(loc="best", fontsize=9)
+    ax.grid(True, alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def plot_tau_missing_acceleration_check(
+    path: Path,
+    *,
+    radius_kpc: Sequence[float],
+    a_miss_kms2_per_kpc: Sequence[float],
+    a_tau_kms2_per_kpc: Sequence[float],
+    galaxy_id: str = "NGC2403",
+) -> None:
+    _ensure_parent(path)
+    fig, ax = plt.subplots(figsize=(8, 5))
+    ax.plot(
+        radius_kpc,
+        a_miss_kms2_per_kpc,
+        "o-",
+        color="black",
+        markersize=4,
+        label=r"$a_{\mathrm{miss}}$",
+    )
+    ax.plot(
+        radius_kpc,
+        a_tau_kms2_per_kpc,
+        "s--",
+        color="C0",
+        markersize=4,
+        label=r"$K_g\, d\tau/dr$ (reconstructed)",
+    )
+    ax.set_xlabel("Radius (kpc)")
+    ax.set_ylabel(r"Acceleration (km$^2$ s$^{-2}$ kpc$^{-1}$)")
+    ax.set_title(f"{galaxy_id}: missing vs τ-reconstructed acceleration")
+    ax.legend(loc="best", fontsize=9)
+    ax.grid(True, alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)

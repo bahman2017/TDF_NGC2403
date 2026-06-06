@@ -1,5 +1,5 @@
 # NGC 2403 radial pipeline configuration
-# Stage 1: ingestion | Stage 2: baryonic | Stage 3: halo | Stage 4: MOND/RAR | Stages 5–7: pending
+# Stage 1: ingestion | Stage 2: baryonic | Stage 3: halo | Stage 4: MOND/RAR | Stage 5: τ raw | Stages 6–7: pending
 
 galaxy:
   name: NGC2403
@@ -98,6 +98,23 @@ mond_rar_baselines:
     rotation_curve: outputs/figures/ngc2403_mond_rar_rotation_curve.png
     residuals: outputs/figures/ngc2403_mond_rar_residuals.png
     comparison: outputs/figures/ngc2403_model_comparison_stage4.png
+
+tau_reconstruction:
+  enabled: true
+  input_profile_csv: outputs/tables/ngc2403_baryonic_only_profile.csv
+  gradient_profile_output_csv: outputs/tables/ngc2403_tau_gradient_profile.csv
+  metrics_output_csv: outputs/tables/ngc2403_tau_reconstruction_metrics.csv
+  report_output_md: outputs/reports/ngc2403_tau_gradient_report.md
+  K_g_internal: 1.0
+  gauge_choice: tau_rmin_equals_zero
+  integration_method: cumulative_trapezoid
+  smoothing_enabled: false
+  regularization_enabled: false
+  figures:
+    tau_gradient: outputs/figures/ngc2403_tau_gradient.png
+    tau_profile_raw: outputs/figures/ngc2403_tau_profile_raw.png
+    rotation_check: outputs/figures/ngc2403_tau_reconstructed_rotation_check.png
+    missing_acceleration_check: outputs/figures/ngc2403_tau_missing_acceleration_check.png
 
 input:
   rotation_curve: data/processed/ngc2403_radial.csv

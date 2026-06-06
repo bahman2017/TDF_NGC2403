@@ -130,9 +130,33 @@ Requires Stage 2 baryonic profile. Reuses Stage 2 and Stage 3 metrics in the Sta
 | `outputs/figures/ngc2403_mond_rar_residuals.png` | Residuals by model |
 | `outputs/figures/ngc2403_model_comparison_stage4.png` | RMSE/AIC for all baselines |
 
+## Stage 5: Raw radial τ-gradient reconstruction
+
+Direct reconstruction of dτ/dr from missing acceleration at fixed K_g = 1.0 (normalization convention). **Raw reconstruction only** — no smoothing, no regularization, no 2D τ-map, no lensing. This is not a final TDF claim.
+
+```bash
+python -m src.tau_reconstruction --config configs/ngc2403_radial.yaml
+# equivalent:
+python -m src.tau_reconstruction.radial_reconstruction --config configs/ngc2403_radial.yaml
+```
+
+Requires Stage 2 baryonic profile.
+
+### Generated files (after Stage 5)
+
+| File | Description |
+|------|-------------|
+| `outputs/tables/ngc2403_tau_gradient_profile.csv` | Per-radius τ-gradient and raw τ |
+| `outputs/tables/ngc2403_tau_reconstruction_metrics.csv` | Reconstruction diagnostics |
+| `outputs/reports/ngc2403_tau_gradient_report.md` | τ-gradient report |
+| `outputs/figures/ngc2403_tau_gradient.png` | dτ/dr vs radius |
+| `outputs/figures/ngc2403_tau_profile_raw.png` | Raw cumulative τ(r) |
+| `outputs/figures/ngc2403_tau_reconstructed_rotation_check.png` | v_obs vs τ-model check |
+| `outputs/figures/ngc2403_tau_missing_acceleration_check.png` | a_miss vs K_g dτ/dr |
+
 ## Validation and tests
 
-After Stages 1–4:
+After Stages 1–5:
 
 ```bash
 python -m src.validation.smoke_validate
@@ -150,6 +174,7 @@ Skip Stage 2 output check (Stage 1 still required unless `--structure-only`):
 python -m src.validation.smoke_validate --skip-stage2
 python -m src.validation.smoke_validate --skip-stage3
 python -m src.validation.smoke_validate --skip-stage4
+python -m src.validation.smoke_validate --skip-stage5
 ```
 
 Run the test suite (no network required):
@@ -177,7 +202,10 @@ python -m src.models.halo_baselines --config configs/ngc2403_radial.yaml
 # Stage 4: MOND/RAR baselines (implemented)
 python -m src.models.mond_baseline --config configs/ngc2403_radial.yaml
 
-# Stage 5–7: τ reconstruction (not yet implemented)
+# Stage 5: raw τ-gradient reconstruction (implemented)
+python -m src.tau_reconstruction --config configs/ngc2403_radial.yaml
+
+# Stage 6–7: τ smoothing / regularization (not yet implemented)
 
 # Stage 8: 2D τ-map (not yet implemented)
 # python -m src.tau_map_2d.build --config configs/ngc2403_tau_map_2d.yaml
@@ -193,7 +221,8 @@ python -m src.models.mond_baseline --config configs/ngc2403_radial.yaml
 - **Stage 2 (baryonic-only baseline):** complete
 - **Stage 3 (NFW/Burkert halo baselines):** complete
 - **Stage 4 (MOND/RAR baselines):** complete
-- **Stages 5–10:** pending
+- **Stage 5 (raw τ-gradient reconstruction):** complete
+- **Stages 6–10:** pending
 
 ## Documentation
 

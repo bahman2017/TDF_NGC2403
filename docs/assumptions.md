@@ -20,6 +20,15 @@ Initial working assumptions for TDF_NGC2403. Revise as stages add empirical cons
 - When SPARC `e_Vobs` is zero or invalid, a configurable floor (`min_velocity_uncertainty_kms`, default 1.0 km/s) is used for χ² weighting and normalized residuals
 - Documented in metrics and baryonic-only report
 
+## Raw τ-gradient reconstruction (Stage 5)
+
+- \(K_g^{\mathrm{internal}} = 1.0\) by default — **normalization convention only**
+- Changing \(K_g\) rescales \(d\tau/dr\) and \(\tau\) but not the reconstructed acceleration \(K_g\, d\tau/dr\)
+- Gauge: \(\tau(r_{\min}) = 0\)
+- Integration: cumulative trapezoidal rule over sorted radii
+- **No smoothing**, **no regularization**, **no free τ parameters** fitted
+- Negative \(a_{\mathrm{miss}}\) preserved where data imply it
+
 ## MOND/RAR canonical baselines (Stage 4)
 
 - Fixed acceleration scale a₀ = g† = 1.2×10⁻¹⁰ m/s² (configurable, not fitted)

@@ -6,6 +6,7 @@ from src.validation.smoke_validate import (
     BARYONIC_COMMAND,
     HALO_COMMAND,
     MOND_COMMAND,
+    TAU_COMMAND,
     REPO_ROOT,
     REQUIRED_DIRS,
     REQUIRED_FILES,
@@ -14,10 +15,12 @@ from src.validation.smoke_validate import (
     STAGE2_OUTPUTS,
     STAGE3_OUTPUTS,
     STAGE4_OUTPUTS,
+    STAGE5_OUTPUTS,
     check_stage1_outputs,
     check_stage2_outputs,
     check_stage3_outputs,
     check_stage4_outputs,
+    check_stage5_outputs,
     check_structure,
     run_validation,
 )
@@ -106,12 +109,20 @@ def test_stage4_outputs_when_present():
     assert errors == []
 
 
+def test_stage5_outputs_when_present():
+    missing = [rel for rel in STAGE5_OUTPUTS if not (REPO_ROOT / rel).is_file()]
+    if missing:
+        return
+    errors, _ = check_stage5_outputs(REPO_ROOT)
+    assert errors == []
+
+
 def test_run_validation_cascade():
     stage1_missing = [rel for rel in STAGE1_OUTPUTS if not (REPO_ROOT / rel).is_file()]
     if stage1_missing:
         ok, errors, _ = run_validation(
             REPO_ROOT, require_stage1=False, require_stage2=False,
-            require_stage3=False, require_stage4=False,
+            require_stage3=False, require_stage4=False, require_stage5=False,
         )
         assert ok, errors
         return
@@ -120,7 +131,7 @@ def test_run_validation_cascade():
     if stage2_missing:
         ok, errors, _ = run_validation(
             REPO_ROOT, require_stage1=True, require_stage2=True,
-            require_stage3=False, require_stage4=False,
+            require_stage3=False, require_stage4=False, require_stage5=False,
         )
         assert not ok
         assert any(BARYONIC_COMMAND in e for e in errors)
@@ -130,7 +141,7 @@ def test_run_validation_cascade():
     if stage3_missing:
         ok, errors, _ = run_validation(
             REPO_ROOT, require_stage1=True, require_stage2=True,
-            require_stage3=True, require_stage4=False,
+            require_stage3=True, require_stage4=False, require_stage5=False,
         )
         assert not ok
         assert any(HALO_COMMAND in e for e in errors)
@@ -140,14 +151,24 @@ def test_run_validation_cascade():
     if stage4_missing:
         ok, errors, _ = run_validation(
             REPO_ROOT, require_stage1=True, require_stage2=True,
-            require_stage3=True, require_stage4=True,
+            require_stage3=True, require_stage4=True, require_stage5=False,
         )
         assert not ok
         assert any(MOND_COMMAND in e for e in errors)
         return
 
+    stage5_missing = [rel for rel in STAGE5_OUTPUTS if not (REPO_ROOT / rel).is_file()]
+    if stage5_missing:
+        ok, errors, _ = run_validation(
+            REPO_ROOT, require_stage1=True, require_stage2=True,
+            require_stage3=True, require_stage4=True, require_stage5=True,
+        )
+        assert not ok
+        assert any(TAU_COMMAND in e for e in errors)
+        return
+
     ok, errors, _ = run_validation(
         REPO_ROOT, require_stage1=True, require_stage2=True,
-        require_stage3=True, require_stage4=True,
+        require_stage3=True, require_stage4=True, require_stage5=True,
     )
     assert ok, errors
