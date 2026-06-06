@@ -1,6 +1,6 @@
 # Project plan — staged roadmap
 
-This document defines the implementation stages for the TDF_NGC2403 companion repository. **Current status: Stage 2 complete (baryonic-only baseline); Stages 3–10 pending.**
+This document defines the implementation stages for the TDF_NGC2403 companion repository. **Current status: Stage 3 complete (NFW/Burkert baselines); Stages 4–10 pending.**
 
 ## Stage 0: Repository bootstrap
 
@@ -27,9 +27,12 @@ This document defines the implementation stages for the TDF_NGC2403 companion re
 
 ## Stage 3: NFW and Burkert baselines
 
-- Fit standard dark-matter halo profiles (NFW, Burkert) to rotation-curve residuals
-- Track free parameters and goodness-of-fit metrics
-- Store best-fit parameters and model curves in `outputs/tables/`
+- [x] Effective two-parameter NFW velocity profile
+- [x] Effective two-parameter Burkert velocity profile
+- [x] Multi-start scipy least-squares fitting (log-space parameters)
+- [x] Comparison table vs baryonic-only (Stage 2 metrics reused)
+- [x] CLI: `python -m src.models.halo_baselines --config configs/ngc2403_radial.yaml`
+- [ ] No MOND/RAR or τ fit in this stage
 
 ## Stage 4: Optional MOND/RAR baseline
 

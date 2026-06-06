@@ -4,14 +4,17 @@ from pathlib import Path
 
 from src.validation.smoke_validate import (
     BARYONIC_COMMAND,
+    HALO_COMMAND,
     REPO_ROOT,
     REQUIRED_DIRS,
     REQUIRED_FILES,
     REQUIRED_GITKEEP,
     STAGE1_OUTPUTS,
     STAGE2_OUTPUTS,
+    STAGE3_OUTPUTS,
     check_stage1_outputs,
     check_stage2_outputs,
+    check_stage3_outputs,
     check_structure,
     run_validation,
 )
@@ -84,19 +87,34 @@ def test_stage2_outputs_when_present():
     assert errors == []
 
 
+def test_stage3_outputs_when_present():
+    missing = [rel for rel in STAGE3_OUTPUTS if not (REPO_ROOT / rel).is_file()]
+    if missing:
+        return
+    errors, _ = check_stage3_outputs(REPO_ROOT)
+    assert errors == []
+
+
 def test_run_validation_cascade():
     stage1_missing = [rel for rel in STAGE1_OUTPUTS if not (REPO_ROOT / rel).is_file()]
     if stage1_missing:
-        ok, errors, _ = run_validation(REPO_ROOT, require_stage1=False, require_stage2=False)
+        ok, errors, _ = run_validation(REPO_ROOT, require_stage1=False, require_stage2=False, require_stage3=False)
         assert ok, errors
         return
 
     stage2_missing = [rel for rel in STAGE2_OUTPUTS if not (REPO_ROOT / rel).is_file()]
     if stage2_missing:
-        ok, errors, warnings = run_validation(REPO_ROOT, require_stage1=True, require_stage2=True)
+        ok, errors, warnings = run_validation(REPO_ROOT, require_stage1=True, require_stage2=True, require_stage3=False)
         assert not ok
         assert any(BARYONIC_COMMAND in e for e in errors)
         return
 
-    ok, errors, _ = run_validation(REPO_ROOT, require_stage1=True, require_stage2=True)
+    stage3_missing = [rel for rel in STAGE3_OUTPUTS if not (REPO_ROOT / rel).is_file()]
+    if stage3_missing:
+        ok, errors, _ = run_validation(REPO_ROOT, require_stage1=True, require_stage2=True, require_stage3=True)
+        assert not ok
+        assert any(HALO_COMMAND in e for e in errors)
+        return
+
+    ok, errors, _ = run_validation(REPO_ROOT, require_stage1=True, require_stage2=True, require_stage3=True)
     assert ok, errors

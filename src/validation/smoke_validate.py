@@ -54,7 +54,12 @@ REQUIRED_FILES = [
     "src/data_ingestion/provenance.py",
     "src/data_ingestion/__main__.py",
     "src/models/baryonic_only.py",
+    "src/models/halo_profiles.py",
+    "src/models/halo_fitting.py",
+    "src/models/halo_baselines.py",
     "src/models/__main__.py",
+    "src/fitting/optimizers.py",
+    "src/fitting/__main__.py",
     "src/validation/metrics.py",
     "src/plotting/radial_diagnostics.py",
     "src/validation/smoke_validate.py",
@@ -64,6 +69,10 @@ REQUIRED_FILES = [
     "tests/test_baryonic_only.py",
     "tests/test_metrics.py",
     "tests/test_radial_diagnostics.py",
+    "tests/test_halo_profiles.py",
+    "tests/test_halo_fitting.py",
+    "tests/test_halo_baselines.py",
+    "tests/test_stage3_model_comparison.py",
     "data/raw/sparc/README.md",
 ]
 
@@ -95,6 +104,17 @@ STAGE2_OUTPUTS = [
 
 INGESTION_COMMAND = "python -m src.data_ingestion --config configs/ngc2403_radial.yaml"
 BARYONIC_COMMAND = "python -m src.models --config configs/ngc2403_radial.yaml"
+HALO_COMMAND = "python -m src.models.halo_baselines --config configs/ngc2403_radial.yaml"
+
+STAGE3_OUTPUTS = [
+    "outputs/tables/ngc2403_halo_model_profiles.csv",
+    "outputs/tables/ngc2403_halo_model_metrics.csv",
+    "outputs/tables/ngc2403_model_comparison_stage3.csv",
+    "outputs/reports/ngc2403_halo_baselines_report.md",
+    "outputs/figures/ngc2403_halo_rotation_curve.png",
+    "outputs/figures/ngc2403_halo_residuals.png",
+    "outputs/figures/ngc2403_halo_model_comparison.png",
+]
 
 
 def check_structure(repo_root: Path | None = None) -> list[str]:
@@ -189,11 +209,54 @@ def check_stage2_outputs(repo_root: Path | None = None) -> tuple[list[str], list
     return errors, warnings
 
 
+def check_stage3_outputs(repo_root: Path | None = None) -> tuple[list[str], list[str]]:
+    """Return (errors, warnings) for Stage 3 halo baseline artifacts."""
+    root = repo_root or REPO_ROOT
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    missing = [rel for rel in STAGE3_OUTPUTS if not (root / rel).is_file()]
+    if missing:
+        warnings.extend(
+            [
+                "Stage 3 halo baseline outputs not found. Run:",
+                f"    {HALO_COMMAND}",
+                "  Missing:",
+                *[f"    - {rel}" for rel in missing],
+            ]
+        )
+        return errors, warnings
+
+    comp_path = root / STAGE3_OUTPUTS[2]
+    with comp_path.open(newline="", encoding="utf-8") as fh:
+        comp_rows = list(csv.DictReader(fh))
+    model_names = {r.get("model_name") for r in comp_rows}
+    expected = {"baryonic_only", "nfw", "burkert"}
+    if not expected.issubset(model_names):
+        errors.append(
+            f"comparison table missing models; expected {expected}, got {model_names}"
+        )
+
+    report_path = root / STAGE3_OUTPUTS[3]
+    report_text = report_path.read_text(encoding="utf-8").lower()
+    if "τ" not in report_text and "tau" not in report_text:
+        errors.append("halo baselines report missing τ-stage disclaimer")
+    if "mond" not in report_text:
+        errors.append("halo baselines report missing MOND/RAR disclaimer")
+
+    for fig_rel in STAGE3_OUTPUTS[4:]:
+        if (root / fig_rel).stat().st_size < 100:
+            errors.append(f"{fig_rel} appears empty or corrupt")
+
+    return errors, warnings
+
+
 def run_validation(
     repo_root: Path | None = None,
     *,
     require_stage1: bool = True,
     require_stage2: bool = True,
+    require_stage3: bool = True,
 ) -> tuple[bool, list[str], list[str]]:
     """Run all checks. Returns (ok, errors, warnings)."""
     root = repo_root or REPO_ROOT
@@ -216,6 +279,13 @@ def run_validation(
             errors.append(f"Stage 2 outputs missing. Run: {BARYONIC_COMMAND}")
         errors.extend(stage2_errors)
 
+    if not errors and not stage1_warnings and not stage2_warnings:
+        stage3_errors, stage3_warnings = check_stage3_outputs(root)
+        warnings.extend(stage3_warnings)
+        if require_stage3 and stage3_warnings:
+            errors.append(f"Stage 3 outputs missing. Run: {HALO_COMMAND}")
+        errors.extend(stage3_errors)
+
     return (len(errors) == 0, errors, warnings)
 
 
@@ -233,6 +303,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Do not require Stage 2 baryonic-only outputs",
     )
+    parser.add_argument(
+        "--skip-stage3",
+        action="store_true",
+        help="Do not require Stage 3 halo baseline outputs",
+    )
     args = parser.parse_args(argv)
 
     if args.structure_only:
@@ -248,6 +323,7 @@ def main(argv: list[str] | None = None) -> int:
     ok, errors, warnings = run_validation(
         require_stage1=True,
         require_stage2=not args.skip_stage2,
+        require_stage3=not args.skip_stage3,
     )
 
     for msg in warnings:
@@ -259,11 +335,16 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  - {msg}", file=sys.stderr)
         return 1
 
-    if any("Stage 2" in w for w in warnings):
-        print("Smoke validation PASSED: repository structure and Stage 1 outputs OK.")
+    if any("Stage 3" in w for w in warnings):
+        if any("Stage 2" in w for w in warnings):
+            print("Smoke validation PASSED: repository structure and Stage 1 outputs OK.")
+        else:
+            print(
+                "Smoke validation PASSED: repository structure, Stage 1, and Stage 2 outputs OK."
+            )
     else:
         print(
-            "Smoke validation PASSED: repository structure, Stage 1, and Stage 2 outputs OK."
+            "Smoke validation PASSED: repository structure, Stages 1–3 outputs OK."
         )
     return 0
 

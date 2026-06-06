@@ -31,7 +31,7 @@ This project **does not** claim that TDF disproves dark matter. All documentatio
 
 ## Setup
 
-Requires Python 3.10+.
+Requires Python 3.10+. Runtime dependencies: `pyyaml`, `matplotlib`, `numpy`, `scipy` (scipy used for deterministic halo fitting in Stage 3).
 
 ```bash
 python -m venv .venv
@@ -84,9 +84,33 @@ Requires Stage 1 processed CSV. M/L values are **fixed by config**, not fitted.
 | `outputs/figures/ngc2403_baryonic_residuals.png` | Velocity residuals |
 | `outputs/figures/ngc2403_missing_acceleration.png` | Acceleration comparison |
 
+## Stage 3: NFW and Burkert halo baselines
+
+Fit standard two-parameter effective NFW and Burkert halo models on top of fixed baryonic components. **Standard halo-baseline comparison only** — not a TDF result.
+
+```bash
+python -m src.models.halo_baselines --config configs/ngc2403_radial.yaml
+# equivalent:
+python -m src.fitting --config configs/ngc2403_radial.yaml
+```
+
+Requires Stage 2 baryonic profile. Uses **scipy** (`least_squares`) for deterministic multi-start optimization.
+
+### Generated files (after Stage 3)
+
+| File | Description |
+|------|-------------|
+| `outputs/tables/ngc2403_halo_model_profiles.csv` | Per-radius NFW and Burkert profiles |
+| `outputs/tables/ngc2403_halo_model_metrics.csv` | Fit metrics per halo model |
+| `outputs/tables/ngc2403_model_comparison_stage3.csv` | baryonic-only vs NFW vs Burkert |
+| `outputs/reports/ngc2403_halo_baselines_report.md` | Halo baseline report |
+| `outputs/figures/ngc2403_halo_rotation_curve.png` | Observed vs halo models |
+| `outputs/figures/ngc2403_halo_residuals.png` | Residuals by model |
+| `outputs/figures/ngc2403_halo_model_comparison.png` | RMSE/AIC bar comparison |
+
 ## Validation and tests
 
-After Stages 1 and 2:
+After Stages 1–3:
 
 ```bash
 python -m src.validation.smoke_validate
@@ -102,6 +126,7 @@ Skip Stage 2 output check (Stage 1 still required unless `--structure-only`):
 
 ```bash
 python -m src.validation.smoke_validate --skip-stage2
+python -m src.validation.smoke_validate --skip-stage3
 ```
 
 Run the test suite (no network required):
@@ -123,7 +148,10 @@ python -m src.data_ingestion --config configs/ngc2403_radial.yaml
 # Stage 2: baryonic-only baseline (implemented)
 python -m src.models --config configs/ngc2403_radial.yaml
 
-# Stage 3–7: halo baselines and τ reconstruction (not yet implemented)
+# Stage 3: NFW/Burkert halo baselines (implemented)
+python -m src.models.halo_baselines --config configs/ngc2403_radial.yaml
+
+# Stage 4–7: MOND/RAR, τ reconstruction (not yet implemented)
 
 # Stage 8: 2D τ-map (not yet implemented)
 # python -m src.tau_map_2d.build --config configs/ngc2403_tau_map_2d.yaml
@@ -136,8 +164,9 @@ python -m src.models --config configs/ngc2403_radial.yaml
 
 - **Stage 0 (bootstrap):** complete
 - **Stage 1 (SPARC ingestion):** complete
-- **Stage 2 (baryonic-only baseline):** complete — fixed M/L diagnostics only; no halo or τ fit
-- **Stages 3–10:** pending
+- **Stage 2 (baryonic-only baseline):** complete
+- **Stage 3 (NFW/Burkert halo baselines):** complete
+- **Stages 4–10:** pending
 
 ## Documentation
 

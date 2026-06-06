@@ -20,6 +20,15 @@ Initial working assumptions for TDF_NGC2403. Revise as stages add empirical cons
 - When SPARC `e_Vobs` is zero or invalid, a configurable floor (`min_velocity_uncertainty_kms`, default 1.0 km/s) is used for χ² weighting and normalized residuals
 - Documented in metrics and baryonic-only report
 
+## Halo baseline fitting (Stage 3)
+
+- NFW and Burkert use **effective two-parameter velocity forms** for radial comparison
+- Not cosmological concentration–mass constrained halos in this stage
+- Fitted in log₁₀ space: `log10_v_scale_kms`, `log10_r_scale_kpc`
+- Optimizer: `scipy.optimize.least_squares` with deterministic multi-start guesses from config
+- Bounds and uncertainty floor from `configs/ngc2403_radial.yaml` → `halo_baselines`
+- Total velocity: `v_model = sqrt(v_bar² + v_halo²)`; M/L not refitted
+
 ## Radial reconstruction first
 
 - Stage 5–6 operate in spherical/cylindrical symmetry: \(\tau = \tau(r)\)
