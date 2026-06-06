@@ -20,6 +20,13 @@ Initial working assumptions for TDF_NGC2403. Revise as stages add empirical cons
 - When SPARC `e_Vobs` is zero or invalid, a configurable floor (`min_velocity_uncertainty_kms`, default 1.0 km/s) is used for χ² weighting and normalized residuals
 - Documented in metrics and baryonic-only report
 
+## MOND/RAR canonical baselines (Stage 4)
+
+- Fixed acceleration scale a₀ = g† = 1.2×10⁻¹⁰ m/s² (configurable, not fitted)
+- Models: `rar_canonical`, `mond_simple_canonical`, `mond_standard_canonical`
+- parameter_count = 0 for all canonical models
+- Baryonic M/L fixed from Stage 2; no external field effect modeling
+
 ## Halo baseline fitting (Stage 3)
 
 - NFW and Burkert use **effective two-parameter velocity forms** for radial comparison

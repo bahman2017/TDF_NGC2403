@@ -1,15 +1,15 @@
 # Limitations
 
-## Current limitations (through Stage 3)
+## Current limitations (through Stage 4)
 
-- **Halo baselines only** — NFW and Burkert are effective radial velocity forms; no c–M priors
+- **MOND/RAR radial algebraic only** — canonical fixed a₀/g†; no a₀ fitting, no EFE
 - **No τ reconstruction** — missing acceleration not yet modeled as τ-geometry
-- **No MOND/RAR** — Stage 4 pending
-- **Fixed M/L** — disk and bulge M/L are config constants
+- **Halo baselines** — effective NFW/Burkert forms; no c–M priors
+- **Fixed M/L** — no stellar population or inclination fitting
 - **Single galaxy** — NGC 2403 only
-- **This stage cannot support a TDF claim** — halo fits are fair baselines for later comparison only
+- **This stage cannot support a TDF claim**
 
-## Stage 2–3 cannot support a TDF claim
+## Stages 2–4 cannot support a TDF claim
 
 The baryonic-only baseline quantifies rotation-curve residuals only. It does **not**:
 

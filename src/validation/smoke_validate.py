@@ -57,6 +57,8 @@ REQUIRED_FILES = [
     "src/models/halo_profiles.py",
     "src/models/halo_fitting.py",
     "src/models/halo_baselines.py",
+    "src/models/mond_rar.py",
+    "src/models/mond_baseline.py",
     "src/models/__main__.py",
     "src/fitting/optimizers.py",
     "src/fitting/__main__.py",
@@ -73,6 +75,9 @@ REQUIRED_FILES = [
     "tests/test_halo_fitting.py",
     "tests/test_halo_baselines.py",
     "tests/test_stage3_model_comparison.py",
+    "tests/test_mond_rar.py",
+    "tests/test_mond_baseline.py",
+    "tests/test_stage4_model_comparison.py",
     "data/raw/sparc/README.md",
 ]
 
@@ -114,6 +119,18 @@ STAGE3_OUTPUTS = [
     "outputs/figures/ngc2403_halo_rotation_curve.png",
     "outputs/figures/ngc2403_halo_residuals.png",
     "outputs/figures/ngc2403_halo_model_comparison.png",
+]
+
+MOND_COMMAND = "python -m src.models.mond_baseline --config configs/ngc2403_radial.yaml"
+
+STAGE4_OUTPUTS = [
+    "outputs/tables/ngc2403_mond_rar_profiles.csv",
+    "outputs/tables/ngc2403_mond_rar_metrics.csv",
+    "outputs/tables/ngc2403_model_comparison_stage4.csv",
+    "outputs/reports/ngc2403_mond_rar_report.md",
+    "outputs/figures/ngc2403_mond_rar_rotation_curve.png",
+    "outputs/figures/ngc2403_mond_rar_residuals.png",
+    "outputs/figures/ngc2403_model_comparison_stage4.png",
 ]
 
 
@@ -251,12 +268,63 @@ def check_stage3_outputs(repo_root: Path | None = None) -> tuple[list[str], list
     return errors, warnings
 
 
+def check_stage4_outputs(repo_root: Path | None = None) -> tuple[list[str], list[str]]:
+    """Return (errors, warnings) for Stage 4 MOND/RAR artifacts."""
+    root = repo_root or REPO_ROOT
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    missing = [rel for rel in STAGE4_OUTPUTS if not (root / rel).is_file()]
+    if missing:
+        warnings.extend(
+            [
+                "Stage 4 MOND/RAR outputs not found. Run:",
+                f"    {MOND_COMMAND}",
+                "  Missing:",
+                *[f"    - {rel}" for rel in missing],
+            ]
+        )
+        return errors, warnings
+
+    comp_path = root / STAGE4_OUTPUTS[2]
+    with comp_path.open(newline="", encoding="utf-8") as fh:
+        comp_rows = list(csv.DictReader(fh))
+    model_names = {r.get("model_name") for r in comp_rows}
+    expected = {
+        "baryonic_only", "nfw", "burkert",
+        "rar_canonical", "mond_simple_canonical", "mond_standard_canonical",
+    }
+    if not expected.issubset(model_names):
+        errors.append(
+            f"Stage 4 comparison missing models; expected {expected}, got {model_names}"
+        )
+
+    for row in comp_rows:
+        if row.get("model_name", "").endswith("_canonical"):
+            if int(float(row.get("parameter_count", -1))) != 0:
+                errors.append(f"{row['model_name']} should have parameter_count=0")
+
+    report_path = root / STAGE4_OUTPUTS[3]
+    report_text = report_path.read_text(encoding="utf-8").lower()
+    if "τ" not in report_text and "tau" not in report_text:
+        errors.append("MOND/RAR report missing τ-stage disclaimer")
+    if "no fitting" not in report_text and "not fitted" not in report_text:
+        errors.append("MOND/RAR report missing no-fitting disclaimer")
+
+    for fig_rel in STAGE4_OUTPUTS[4:]:
+        if (root / fig_rel).stat().st_size < 100:
+            errors.append(f"{fig_rel} appears empty or corrupt")
+
+    return errors, warnings
+
+
 def run_validation(
     repo_root: Path | None = None,
     *,
     require_stage1: bool = True,
     require_stage2: bool = True,
     require_stage3: bool = True,
+    require_stage4: bool = True,
 ) -> tuple[bool, list[str], list[str]]:
     """Run all checks. Returns (ok, errors, warnings)."""
     root = repo_root or REPO_ROOT
@@ -286,6 +354,13 @@ def run_validation(
             errors.append(f"Stage 3 outputs missing. Run: {HALO_COMMAND}")
         errors.extend(stage3_errors)
 
+    if not errors and not stage1_warnings and not stage2_warnings and not stage3_warnings:
+        stage4_errors, stage4_warnings = check_stage4_outputs(root)
+        warnings.extend(stage4_warnings)
+        if require_stage4 and stage4_warnings:
+            errors.append(f"Stage 4 outputs missing. Run: {MOND_COMMAND}")
+        errors.extend(stage4_errors)
+
     return (len(errors) == 0, errors, warnings)
 
 
@@ -308,6 +383,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Do not require Stage 3 halo baseline outputs",
     )
+    parser.add_argument(
+        "--skip-stage4",
+        action="store_true",
+        help="Do not require Stage 4 MOND/RAR outputs",
+    )
     args = parser.parse_args(argv)
 
     if args.structure_only:
@@ -324,6 +404,7 @@ def main(argv: list[str] | None = None) -> int:
         require_stage1=True,
         require_stage2=not args.skip_stage2,
         require_stage3=not args.skip_stage3,
+        require_stage4=not args.skip_stage4,
     )
 
     for msg in warnings:
@@ -335,17 +416,15 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  - {msg}", file=sys.stderr)
         return 1
 
-    if any("Stage 3" in w for w in warnings):
-        if any("Stage 2" in w for w in warnings):
+    if any("Stage 4" in w for w in warnings):
+        if any("Stage 3" in w for w in warnings):
+            print("Smoke validation PASSED: repository structure through Stage 2 outputs OK.")
+        elif any("Stage 2" in w for w in warnings):
             print("Smoke validation PASSED: repository structure and Stage 1 outputs OK.")
         else:
-            print(
-                "Smoke validation PASSED: repository structure, Stage 1, and Stage 2 outputs OK."
-            )
+            print("Smoke validation PASSED: repository structure, Stages 1–3 outputs OK.")
     else:
-        print(
-            "Smoke validation PASSED: repository structure, Stages 1–3 outputs OK."
-        )
+        print("Smoke validation PASSED: repository structure, Stages 1–4 outputs OK.")
     return 0
 
 

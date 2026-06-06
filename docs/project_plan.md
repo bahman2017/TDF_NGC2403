@@ -1,6 +1,6 @@
 # Project plan — staged roadmap
 
-This document defines the implementation stages for the TDF_NGC2403 companion repository. **Current status: Stage 3 complete (NFW/Burkert baselines); Stages 4–10 pending.**
+This document defines the implementation stages for the TDF_NGC2403 companion repository. **Current status: Stage 4 complete (MOND/RAR baselines); Stages 5–10 pending.**
 
 ## Stage 0: Repository bootstrap
 
@@ -36,9 +36,11 @@ This document defines the implementation stages for the TDF_NGC2403 companion re
 
 ## Stage 4: Optional MOND/RAR baseline
 
-- Implement or import MOND / Radial Acceleration Relation baseline
-- Same comparison metrics as Stages 2–3
-- Optional; enabled via config
+- [x] RAR canonical (fixed g† = 1.2×10⁻¹⁰ m/s²)
+- [x] MOND simple and standard canonical (fixed a₀)
+- [x] Stage 4 comparison vs baryonic, NFW, Burkert
+- [x] CLI: `python -m src.models.mond_baseline --config configs/ngc2403_radial.yaml`
+- [ ] No a₀ fitting; no τ reconstruction
 
 ## Stage 5: τ-gradient reconstruction
 

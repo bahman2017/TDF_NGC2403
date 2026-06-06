@@ -1,5 +1,5 @@
 # NGC 2403 radial pipeline configuration
-# Stage 1: ingestion | Stage 2: baryonic-only | Stage 3: halo baselines | Stages 4–7: pending
+# Stage 1: ingestion | Stage 2: baryonic | Stage 3: halo | Stage 4: MOND/RAR | Stages 5–7: pending
 
 galaxy:
   name: NGC2403
@@ -74,6 +74,31 @@ halo_baselines:
     residuals: outputs/figures/ngc2403_halo_residuals.png
     comparison: outputs/figures/ngc2403_halo_model_comparison.png
 
+mond_rar_baselines:
+  enabled: true
+  input_profile_csv: outputs/tables/ngc2403_baryonic_only_profile.csv
+  profiles_output_csv: outputs/tables/ngc2403_mond_rar_profiles.csv
+  metrics_output_csv: outputs/tables/ngc2403_mond_rar_metrics.csv
+  comparison_output_csv: outputs/tables/ngc2403_model_comparison_stage4.csv
+  report_output_md: outputs/reports/ngc2403_mond_rar_report.md
+  min_velocity_uncertainty_kms: 1.0
+  acceleration_scale_m_s2: 1.2e-10
+  g_dagger_m_s2: 1.2e-10
+  models:
+    rar_canonical:
+      enabled: true
+      parameter_count: 0
+    mond_simple_canonical:
+      enabled: true
+      parameter_count: 0
+    mond_standard_canonical:
+      enabled: true
+      parameter_count: 0
+  figures:
+    rotation_curve: outputs/figures/ngc2403_mond_rar_rotation_curve.png
+    residuals: outputs/figures/ngc2403_mond_rar_residuals.png
+    comparison: outputs/figures/ngc2403_model_comparison_stage4.png
+
 input:
   rotation_curve: data/processed/ngc2403_radial.csv
   metadata: data/processed/ngc2403_metadata.json
@@ -99,7 +124,7 @@ baselines:
   baryonic_only: true
   nfw: true
   burkert: true
-  mond_rar: false
+  mond_rar: true
 
 fitting:
   radial_min_kpc: 0.5

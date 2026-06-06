@@ -219,3 +219,99 @@ def plot_halo_model_comparison(
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)
+
+
+def plot_mond_rar_rotation_curve(
+    path: Path,
+    *,
+    radius_kpc: Sequence[float],
+    v_obs_kms: Sequence[float],
+    v_obs_err_kms: Sequence[float],
+    v_bar_kms: Sequence[float],
+    v_rar_kms: Sequence[float],
+    v_mond_simple_kms: Sequence[float],
+    v_mond_standard_kms: Sequence[float],
+    galaxy_id: str = "NGC2403",
+) -> None:
+    _ensure_parent(path)
+    fig, ax = plt.subplots(figsize=(9, 5))
+    ax.errorbar(
+        radius_kpc,
+        v_obs_kms,
+        yerr=v_obs_err_kms,
+        fmt="o",
+        color="black",
+        ecolor="gray",
+        capsize=2,
+        label=r"$v_{\mathrm{obs}}$",
+        zorder=5,
+    )
+    ax.plot(radius_kpc, v_bar_kms, "--", color="C1", label=r"$v_{\mathrm{bar}}$")
+    ax.plot(radius_kpc, v_rar_kms, "-", color="C0", label="RAR canonical")
+    ax.plot(radius_kpc, v_mond_simple_kms, "-.", color="C2", label="MOND simple")
+    ax.plot(radius_kpc, v_mond_standard_kms, ":", color="C3", label="MOND standard")
+    ax.set_xlabel("Radius (kpc)")
+    ax.set_ylabel("Circular velocity (km/s)")
+    ax.set_title(f"{galaxy_id}: MOND/RAR baseline rotation curves")
+    ax.legend(loc="best", fontsize=8)
+    ax.grid(True, alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def plot_mond_rar_residuals(
+    path: Path,
+    *,
+    radius_kpc: Sequence[float],
+    v_residual_baryonic: Sequence[float],
+    v_residual_rar: Sequence[float],
+    v_residual_mond_simple: Sequence[float],
+    v_residual_mond_standard: Sequence[float],
+    galaxy_id: str = "NGC2403",
+) -> None:
+    _ensure_parent(path)
+    fig, ax = plt.subplots(figsize=(9, 5))
+    ax.plot(radius_kpc, v_residual_baryonic, "o-", markersize=3, label="baryonic-only")
+    ax.plot(radius_kpc, v_residual_rar, "s--", markersize=3, label="RAR canonical")
+    ax.plot(radius_kpc, v_residual_mond_simple, "^:", markersize=3, label="MOND simple")
+    ax.plot(radius_kpc, v_residual_mond_standard, "v-.", markersize=3, label="MOND standard")
+    ax.axhline(0.0, color="black", linestyle="--", linewidth=1)
+    ax.set_xlabel("Radius (kpc)")
+    ax.set_ylabel(r"$v_{\mathrm{obs}} - v_{\mathrm{model}}$ (km/s)")
+    ax.set_title(f"{galaxy_id}: MOND/RAR velocity residuals")
+    ax.legend(loc="best", fontsize=8)
+    ax.grid(True, alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def plot_mond_rar_model_comparison(
+    path: Path,
+    *,
+    model_names: Sequence[str],
+    rmse_values: Sequence[float],
+    aic_values: Sequence[float],
+    galaxy_id: str = "NGC2403",
+) -> None:
+    _ensure_parent(path)
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4))
+    x = range(len(model_names))
+    colors = ["C1", "C0", "C2", "C4", "C5", "C6"][: len(model_names)]
+    axes[0].bar(x, rmse_values, color=colors)
+    axes[0].set_xticks(list(x), model_names, rotation=25, ha="right", fontsize=8)
+    axes[0].set_ylabel("RMSE (km/s)")
+    axes[0].set_title("RMSE")
+    axes[0].grid(True, axis="y", alpha=0.3)
+
+    axes[1].bar(x, aic_values, color=colors)
+    axes[1].set_xticks(list(x), model_names, rotation=25, ha="right", fontsize=8)
+    axes[1].set_ylabel("AIC")
+    axes[1].set_title("AIC")
+    axes[1].grid(True, axis="y", alpha=0.3)
+
+    fig.suptitle(f"{galaxy_id}: Stage 4 model comparison")
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)

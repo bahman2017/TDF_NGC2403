@@ -108,9 +108,31 @@ Requires Stage 2 baryonic profile. Uses **scipy** (`least_squares`) for determin
 | `outputs/figures/ngc2403_halo_residuals.png` | Residuals by model |
 | `outputs/figures/ngc2403_halo_model_comparison.png` | RMSE/AIC bar comparison |
 
+## Stage 4: MOND/RAR canonical baselines
+
+Add RAR and MOND (simple/standard) baselines at fixed a₀ = g† = 1.2×10⁻¹⁰ m/s². **Optional comparison baseline only** — no τ reconstruction, no a₀ fitting.
+
+```bash
+python -m src.models.mond_baseline --config configs/ngc2403_radial.yaml
+```
+
+Requires Stage 2 baryonic profile. Reuses Stage 2 and Stage 3 metrics in the Stage 4 comparison table.
+
+### Generated files (after Stage 4)
+
+| File | Description |
+|------|-------------|
+| `outputs/tables/ngc2403_mond_rar_profiles.csv` | Per-radius RAR and MOND profiles |
+| `outputs/tables/ngc2403_mond_rar_metrics.csv` | Metrics per MOND/RAR model |
+| `outputs/tables/ngc2403_model_comparison_stage4.csv` | Full 6-model comparison |
+| `outputs/reports/ngc2403_mond_rar_report.md` | MOND/RAR baseline report |
+| `outputs/figures/ngc2403_mond_rar_rotation_curve.png` | Observed vs MOND/RAR curves |
+| `outputs/figures/ngc2403_mond_rar_residuals.png` | Residuals by model |
+| `outputs/figures/ngc2403_model_comparison_stage4.png` | RMSE/AIC for all baselines |
+
 ## Validation and tests
 
-After Stages 1–3:
+After Stages 1–4:
 
 ```bash
 python -m src.validation.smoke_validate
@@ -127,6 +149,7 @@ Skip Stage 2 output check (Stage 1 still required unless `--structure-only`):
 ```bash
 python -m src.validation.smoke_validate --skip-stage2
 python -m src.validation.smoke_validate --skip-stage3
+python -m src.validation.smoke_validate --skip-stage4
 ```
 
 Run the test suite (no network required):
@@ -151,7 +174,10 @@ python -m src.models --config configs/ngc2403_radial.yaml
 # Stage 3: NFW/Burkert halo baselines (implemented)
 python -m src.models.halo_baselines --config configs/ngc2403_radial.yaml
 
-# Stage 4–7: MOND/RAR, τ reconstruction (not yet implemented)
+# Stage 4: MOND/RAR baselines (implemented)
+python -m src.models.mond_baseline --config configs/ngc2403_radial.yaml
+
+# Stage 5–7: τ reconstruction (not yet implemented)
 
 # Stage 8: 2D τ-map (not yet implemented)
 # python -m src.tau_map_2d.build --config configs/ngc2403_tau_map_2d.yaml
@@ -166,7 +192,8 @@ python -m src.models.halo_baselines --config configs/ngc2403_radial.yaml
 - **Stage 1 (SPARC ingestion):** complete
 - **Stage 2 (baryonic-only baseline):** complete
 - **Stage 3 (NFW/Burkert halo baselines):** complete
-- **Stages 4–10:** pending
+- **Stage 4 (MOND/RAR baselines):** complete
+- **Stages 5–10:** pending
 
 ## Documentation
 

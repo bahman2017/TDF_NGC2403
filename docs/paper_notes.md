@@ -27,6 +27,10 @@ The delay-time field τ(x, t) is related to observable accelerations through the
 - Agreement with rotation curves does not automatically validate lensing without a frozen-map test
 - Competing baryonic and modified-gravity explanations must be discussed fairly
 
+## Figure caption template (MOND/RAR baselines, Stage 4)
+
+> NGC 2403 rotation curve compared to canonical RAR and MOND baselines at fixed a₀ = g† = 1.2×10⁻¹⁰ m/s² and fixed M/L = 0.5. The MOND/RAR baseline provides an additional non-halo comparison for future τ-geometry evaluation. **No τ-field was fit; no a₀ was fitted.**
+
 ## Figure caption template (halo baselines, Stage 3)
 
 > NGC 2403 rotation curve (points) compared to baryonic-only, NFW, and Burkert total models at fixed M/L = 0.5. NFW and Burkert are effective two-parameter velocity baselines for fair comparison with future τ-geometry reconstructions. **No τ-field was fit.**
