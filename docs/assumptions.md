@@ -2,6 +2,24 @@
 
 Initial working assumptions for TDF_NGC2403. Revise as stages add empirical constraints.
 
+## Baryonic-only baseline (Stage 2)
+
+- Disk and bulge stellar **M/L are fixed** in `configs/ngc2403_radial.yaml` (`ml_disk = ml_bulge = 0.5` by default)
+- M/L values are **not fitted** in Stage 2; `parameter_count = 0` for information criteria
+- Baryonic speed from SPARC components:
+
+  \[
+  v_{\mathrm{bar}} = \sqrt{v_{\mathrm{gas}}^2 + \mathrm{M/L}_{\mathrm{disk}}\, v_{\mathrm{disk,ML=1}}^2 + \mathrm{M/L}_{\mathrm{bulge}}\, v_{\mathrm{bulge,ML=1}}^2}
+  \]
+
+- SPARC `Vgas` includes helium factor 1.33; `Vdisk`/`Vbul` are at M/L = 1
+- Raw velocity signs preserved in columns; baryonic sum uses squared terms only
+
+## Velocity uncertainty floor (Stage 2)
+
+- When SPARC `e_Vobs` is zero or invalid, a configurable floor (`min_velocity_uncertainty_kms`, default 1.0 km/s) is used for χ² weighting and normalized residuals
+- Documented in metrics and baryonic-only report
+
 ## Radial reconstruction first
 
 - Stage 5–6 operate in spherical/cylindrical symmetry: \(\tau = \tau(r)\)

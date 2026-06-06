@@ -1,1 +1,1 @@
-"""Publication-quality plotting utilities (not yet implemented)."""
+"""Publication-quality plotting utilities."""

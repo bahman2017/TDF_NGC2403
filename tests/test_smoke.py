@@ -1,15 +1,18 @@
-"""Smoke tests for repository structure and Stage 1 artifacts."""
+"""Smoke tests for repository structure and stage artifacts."""
 
 from pathlib import Path
 
 from src.validation.smoke_validate import (
+    BARYONIC_COMMAND,
     REPO_ROOT,
     REQUIRED_DIRS,
     REQUIRED_FILES,
     REQUIRED_GITKEEP,
     STAGE1_OUTPUTS,
-    check_structure,
+    STAGE2_OUTPUTS,
     check_stage1_outputs,
+    check_stage2_outputs,
+    check_structure,
     run_validation,
 )
 
@@ -48,7 +51,7 @@ def test_theory_summary_uses_k_g_not_k_tau():
 def test_readme_conservative_wording():
     text = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     assert "does not" in text.lower() or "do not" in text.lower()
-    assert "stage 1" in text.lower() or "ingestion" in text.lower()
+    assert "baryonic" in text.lower()
 
 
 def test_configs_avoid_ambiguous_k_tau_notation():
@@ -58,20 +61,42 @@ def test_configs_avoid_ambiguous_k_tau_notation():
         assert "K_τ" not in text
 
 
+def test_python_sources_avoid_ambiguous_k_tau_notation():
+    for path in (REPO_ROOT / "src").rglob("*.py"):
+        text = path.read_text(encoding="utf-8")
+        assert "K_tau" not in text, f"K_tau found in {path}"
+        assert "K_τ" not in text, f"K_τ found in {path}"
+
+
 def test_stage1_outputs_when_present():
-    """If ingestion has been run, Stage 1 artifacts must validate."""
     missing = [rel for rel in STAGE1_OUTPUTS if not (REPO_ROOT / rel).is_file()]
     if missing:
-        return  # ingestion not run in this environment; other tests cover pipeline
+        return
     errors, _ = check_stage1_outputs(REPO_ROOT)
     assert errors == []
 
 
-def test_run_validation_after_ingestion():
-    missing = [rel for rel in STAGE1_OUTPUTS if not (REPO_ROOT / rel).is_file()]
+def test_stage2_outputs_when_present():
+    missing = [rel for rel in STAGE2_OUTPUTS if not (REPO_ROOT / rel).is_file()]
     if missing:
-        ok, errors, _ = run_validation(REPO_ROOT, require_stage1=False)
+        return
+    errors, _ = check_stage2_outputs(REPO_ROOT)
+    assert errors == []
+
+
+def test_run_validation_cascade():
+    stage1_missing = [rel for rel in STAGE1_OUTPUTS if not (REPO_ROOT / rel).is_file()]
+    if stage1_missing:
+        ok, errors, _ = run_validation(REPO_ROOT, require_stage1=False, require_stage2=False)
         assert ok, errors
         return
-    ok, errors, _ = run_validation(REPO_ROOT, require_stage1=True)
+
+    stage2_missing = [rel for rel in STAGE2_OUTPUTS if not (REPO_ROOT / rel).is_file()]
+    if stage2_missing:
+        ok, errors, warnings = run_validation(REPO_ROOT, require_stage1=True, require_stage2=True)
+        assert not ok
+        assert any(BARYONIC_COMMAND in e for e in errors)
+        return
+
+    ok, errors, _ = run_validation(REPO_ROOT, require_stage1=True, require_stage2=True)
     assert ok, errors

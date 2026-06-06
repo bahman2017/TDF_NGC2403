@@ -61,18 +61,47 @@ python -m src.data_ingestion.ngc2403_ingest --config configs/ngc2403_radial.yaml
 
 Raw SPARC files are cached under `data/raw/sparc/` (not committed). See [`data/raw/sparc/README.md`](data/raw/sparc/README.md).
 
+## Stage 2: Baryonic-only baseline diagnostics
+
+Compute baryonic-only rotation speeds at fixed M/L, quantify velocity and acceleration residuals, and produce diagnostic figures. **This is a baseline diagnostic only** — not a final model comparison and not a TDF result.
+
+```bash
+python -m src.models --config configs/ngc2403_radial.yaml
+# equivalent:
+python -m src.models.baryonic_only --config configs/ngc2403_radial.yaml
+```
+
+Requires Stage 1 processed CSV. M/L values are **fixed by config**, not fitted.
+
+### Generated files (after Stage 2)
+
+| File | Description |
+|------|-------------|
+| `outputs/tables/ngc2403_baryonic_only_profile.csv` | Per-radius diagnostics |
+| `outputs/tables/ngc2403_baryonic_only_metrics.csv` | RMSE, χ², AIC, BIC, etc. |
+| `outputs/reports/ngc2403_baryonic_only_report.md` | Reproducible baseline report |
+| `outputs/figures/ngc2403_baryonic_rotation_curve.png` | Observed vs baryonic curve |
+| `outputs/figures/ngc2403_baryonic_residuals.png` | Velocity residuals |
+| `outputs/figures/ngc2403_missing_acceleration.png` | Acceleration comparison |
+
 ## Validation and tests
 
-After ingestion, structural and Stage 1 checks:
+After Stages 1 and 2:
 
 ```bash
 python -m src.validation.smoke_validate
 ```
 
-Structure only (no ingestion outputs required):
+Structure only (no generated outputs required):
 
 ```bash
 python -m src.validation.smoke_validate --structure-only
+```
+
+Skip Stage 2 output check (Stage 1 still required unless `--structure-only`):
+
+```bash
+python -m src.validation.smoke_validate --skip-stage2
 ```
 
 Run the test suite (no network required):
@@ -91,8 +120,10 @@ python -m pytest -v
 # Stage 1: SPARC ingestion (implemented)
 python -m src.data_ingestion --config configs/ngc2403_radial.yaml
 
-# Stage 2–7: radial models and τ reconstruction (not yet implemented)
-# python -m src.fitting.run_radial --config configs/ngc2403_radial.yaml
+# Stage 2: baryonic-only baseline (implemented)
+python -m src.models --config configs/ngc2403_radial.yaml
+
+# Stage 3–7: halo baselines and τ reconstruction (not yet implemented)
 
 # Stage 8: 2D τ-map (not yet implemented)
 # python -m src.tau_map_2d.build --config configs/ngc2403_tau_map_2d.yaml
@@ -104,8 +135,9 @@ python -m src.data_ingestion --config configs/ngc2403_radial.yaml
 ## Current status
 
 - **Stage 0 (bootstrap):** complete
-- **Stage 1 (SPARC ingestion):** implemented — ingest and validate radial data only; no modeling
-- **Stages 2–10:** pending
+- **Stage 1 (SPARC ingestion):** complete
+- **Stage 2 (baryonic-only baseline):** complete — fixed M/L diagnostics only; no halo or τ fit
+- **Stages 3–10:** pending
 
 ## Documentation
 

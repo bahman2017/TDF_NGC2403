@@ -1,12 +1,23 @@
 # Limitations
 
-## Current limitations (bootstrap stage)
+## Current limitations (through Stage 2)
 
-- **No data ingested** — all paths and configs are placeholders
-- **No fitted models** — no rotation curves, halos, or τ profiles computed
-- **No figures with scientific content** — output directories empty except `.gitkeep`
-- **K_g and κ_τ unset** — normalization and stiffness are config placeholders only
+- **Baryonic-only baseline only** — residuals are not yet compared against NFW, Burkert, MOND/RAR, or τ models
+- **Fixed M/L** — disk and bulge M/L are config constants, not fitted; systematic M/L uncertainty not propagated
+- **No τ reconstruction** — missing acceleration is tabulated but not modeled as τ-geometry
+- **No lensing test** — radial dynamics only
 - **Single galaxy** — NGC 2403 only; no population statistics
+- **K_g and κ_τ unset** — TDF normalization and stiffness remain placeholders
+
+## Stage 2 cannot support a TDF claim
+
+The baryonic-only baseline quantifies rotation-curve residuals only. It does **not**:
+
+- Demonstrate that baryons fail in a final or theoretical sense
+- Show that TDF explains the data
+- Replace or disprove a dark matter halo interpretation
+
+Later stages must compare fair baselines before any τ-geometry interpretation.
 
 ## Methodological limitations (to address in later stages)
 
@@ -26,7 +37,7 @@ The project should define explicit failure modes:
 
 ## Claim discipline
 
-- Do **not** interpret a successful NGC 2403 fit as disproof of dark matter
+- Do **not** interpret baryonic-only residuals or a successful NGC 2403 τ-fit as disproof of dark matter
 - Report TDF as one parameterized description of missing acceleration, subject to the checks above
 - Pre-register or document holdout splits before claiming superiority over baselines
 

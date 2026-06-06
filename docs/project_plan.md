@@ -1,6 +1,6 @@
 # Project plan — staged roadmap
 
-This document defines the implementation stages for the TDF_NGC2403 companion repository. **Current status: Stage 1 complete (SPARC ingestion); Stages 2–10 pending.**
+This document defines the implementation stages for the TDF_NGC2403 companion repository. **Current status: Stage 2 complete (baryonic-only baseline); Stages 3–10 pending.**
 
 ## Stage 0: Repository bootstrap
 
@@ -19,9 +19,11 @@ This document defines the implementation stages for the TDF_NGC2403 companion re
 
 ## Stage 2: Baryonic-only model
 
-- Compute \(v_{\mathrm{bar}}(r)\) from stellar, gas, and bulge components
-- Compare to \(v_{\mathrm{obs}}(r)\); quantify residual missing acceleration
-- Baseline for all subsequent comparisons
+- [x] Compute \(v_{\mathrm{bar}}(r)\) at fixed M/L from SPARC components
+- [x] Velocity and acceleration residuals vs \(v_{\mathrm{obs}}(r)\)
+- [x] Diagnostic figures and metrics table
+- [x] CLI: `python -m src.models --config configs/ngc2403_radial.yaml`
+- [ ] No halo, MOND/RAR, or τ fit in this stage
 
 ## Stage 3: NFW and Burkert baselines
 

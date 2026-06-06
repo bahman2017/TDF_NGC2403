@@ -27,7 +27,11 @@ The delay-time field τ(x, t) is related to observable accelerations through the
 - Agreement with rotation curves does not automatically validate lensing without a frozen-map test
 - Competing baryonic and modified-gravity explanations must be discussed fairly
 
-## Figure caption template (radial, future)
+## Figure caption template (baryonic-only baseline, Stage 2)
+
+> NGC 2403 rotation curve from SPARC (points with errors) compared to the baryonic-only prediction at fixed disk/bulge M/L = 0.5 (line). Gas, disk, and bulge contributions shown separately. The baryonic-only baseline quantifies the residual that later stages compare against halo, MOND/RAR, and τ-geometry models. **No dark matter halo or τ-field was fit.**
+
+## Figure caption template (radial, future TDF)
 
 > Radial reconstruction for NGC 2403. Observed rotation curve (points), baryonic contribution (dashed), and TDF τ-model (solid). Missing acceleration inferred as \(a_{\mathrm{miss}} = [v_{\mathrm{obs}}^2 - v_{\mathrm{bar}}^2]/r\) and compared to \(K_g \, d\tau/dr\) from the regularized profile. NFW/Burkert baselines shown for comparison; parameter counts in Table X.
 

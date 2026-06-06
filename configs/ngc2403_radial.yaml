@@ -1,11 +1,11 @@
 # NGC 2403 radial pipeline configuration
-# Stage 1: SPARC ingestion | Stages 2–7: models and τ reconstruction (not yet implemented)
+# Stage 1: SPARC ingestion | Stage 2: baryonic-only | Stages 3–7: pending
 
 galaxy:
   name: NGC2403
   common_name: "NGC 2403"
-  distance_mpc: 3.16          # from SPARC mass models (updated at ingestion)
-  inclination_deg: 62.0       # literature placeholder for later stages
+  distance_mpc: 3.16
+  inclination_deg: 62.0
 
 ingestion:
   galaxy_id: NGC2403
@@ -20,6 +20,21 @@ ingestion:
   stellar_ml_disk: 0.5
   stellar_ml_bulge: 0.5
   allow_download: true
+
+baryonic_only:
+  enabled: true
+  ml_disk: 0.5
+  ml_bulge: 0.5
+  parameter_count: 0
+  min_velocity_uncertainty_kms: 1.0
+  input_csv: data/processed/ngc2403_radial.csv
+  profile_output_csv: outputs/tables/ngc2403_baryonic_only_profile.csv
+  metrics_output_csv: outputs/tables/ngc2403_baryonic_only_metrics.csv
+  report_output_md: outputs/reports/ngc2403_baryonic_only_report.md
+  figures:
+    rotation_curve: outputs/figures/ngc2403_baryonic_rotation_curve.png
+    residuals: outputs/figures/ngc2403_baryonic_residuals.png
+    missing_acceleration: outputs/figures/ngc2403_missing_acceleration.png
 
 input:
   rotation_curve: data/processed/ngc2403_radial.csv
@@ -43,7 +58,7 @@ smoothing:
   enforce_monotonic_dtau: false
 
 baselines:
-  baryonic_only: false         # Stage 2 — not implemented
+  baryonic_only: true          # Stage 2 — implemented
   nfw: false                   # Stage 3 — not implemented
   burkert: false               # Stage 3 — not implemented
   mond_rar: false              # Stage 4 — not implemented

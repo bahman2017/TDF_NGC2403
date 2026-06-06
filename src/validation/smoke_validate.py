@@ -1,6 +1,6 @@
 """Structural smoke validation for TDF_NGC2403.
 
-Checks repository structure and, when present, Stage 1 ingestion artifacts.
+Checks repository structure and, when present, Stage 1 and Stage 2 artifacts.
 Does not require network access.
 """
 
@@ -53,10 +53,17 @@ REQUIRED_FILES = [
     "src/data_ingestion/schemas.py",
     "src/data_ingestion/provenance.py",
     "src/data_ingestion/__main__.py",
+    "src/models/baryonic_only.py",
+    "src/models/__main__.py",
+    "src/validation/metrics.py",
+    "src/plotting/radial_diagnostics.py",
     "src/validation/smoke_validate.py",
     "tests/test_smoke.py",
     "tests/test_sparc_loader.py",
     "tests/test_ngc2403_ingestion.py",
+    "tests/test_baryonic_only.py",
+    "tests/test_metrics.py",
+    "tests/test_radial_diagnostics.py",
     "data/raw/sparc/README.md",
 ]
 
@@ -77,7 +84,17 @@ STAGE1_OUTPUTS = [
     "outputs/tables/ngc2403_data_preview.csv",
 ]
 
+STAGE2_OUTPUTS = [
+    "outputs/tables/ngc2403_baryonic_only_profile.csv",
+    "outputs/tables/ngc2403_baryonic_only_metrics.csv",
+    "outputs/reports/ngc2403_baryonic_only_report.md",
+    "outputs/figures/ngc2403_baryonic_rotation_curve.png",
+    "outputs/figures/ngc2403_baryonic_residuals.png",
+    "outputs/figures/ngc2403_missing_acceleration.png",
+]
+
 INGESTION_COMMAND = "python -m src.data_ingestion --config configs/ngc2403_radial.yaml"
+BARYONIC_COMMAND = "python -m src.models --config configs/ngc2403_radial.yaml"
 
 
 def check_structure(repo_root: Path | None = None) -> list[str]:
@@ -108,13 +125,14 @@ def check_stage1_outputs(repo_root: Path | None = None) -> tuple[list[str], list
 
     missing = [rel for rel in STAGE1_OUTPUTS if not (root / rel).is_file()]
     if missing:
-        warnings.append(
-            "Stage 1 ingestion outputs not found. Run:\n"
-            f"    {INGESTION_COMMAND}\n"
-            "  Missing:"
+        warnings.extend(
+            [
+                "Stage 1 ingestion outputs not found. Run:",
+                f"    {INGESTION_COMMAND}",
+                "  Missing:",
+                *[f"    - {rel}" for rel in missing],
+            ]
         )
-        for rel in missing:
-            warnings.append(f"    - {rel}")
         return errors, warnings
 
     csv_path = root / STAGE1_OUTPUTS[0]
@@ -132,25 +150,71 @@ def check_stage1_outputs(repo_root: Path | None = None) -> tuple[list[str], list
     return errors, warnings
 
 
+def check_stage2_outputs(repo_root: Path | None = None) -> tuple[list[str], list[str]]:
+    """Return (errors, warnings) for Stage 2 baryonic-only artifacts."""
+    root = repo_root or REPO_ROOT
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    missing = [rel for rel in STAGE2_OUTPUTS if not (root / rel).is_file()]
+    if missing:
+        warnings.extend(
+            [
+                "Stage 2 baryonic-only outputs not found. Run:",
+                f"    {BARYONIC_COMMAND}",
+                "  Missing:",
+                *[f"    - {rel}" for rel in missing],
+            ]
+        )
+        return errors, warnings
+
+    profile_path = root / STAGE2_OUTPUTS[0]
+    with profile_path.open(newline="", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    if not rows:
+        errors.append(f"{STAGE2_OUTPUTS[0]} has no data rows")
+
+    report_path = root / STAGE2_OUTPUTS[2]
+    report_text = report_path.read_text(encoding="utf-8").lower()
+    if "no halo" not in report_text and "no halo, mond/rar" not in report_text:
+        errors.append("baryonic-only report missing 'no halo' disclaimer")
+    if "fixed" not in report_text and "not fitted" not in report_text:
+        errors.append("baryonic-only report missing fixed M/L disclaimer")
+
+    for fig_rel in STAGE2_OUTPUTS[3:]:
+        fig_path = root / fig_rel
+        if fig_path.stat().st_size < 100:
+            errors.append(f"{fig_rel} appears empty or corrupt")
+
+    return errors, warnings
+
+
 def run_validation(
     repo_root: Path | None = None,
     *,
     require_stage1: bool = True,
+    require_stage2: bool = True,
 ) -> tuple[bool, list[str], list[str]]:
     """Run all checks. Returns (ok, errors, warnings)."""
     root = repo_root or REPO_ROOT
     errors = check_structure(root)
     warnings: list[str] = []
 
-    if not errors:
-        stage_errors, stage_warnings = check_stage1_outputs(root)
-        warnings.extend(stage_warnings)
-        if require_stage1 and stage_warnings:
-            errors.append(
-                "Stage 1 outputs missing. "
-                f"Run: {INGESTION_COMMAND}"
-            )
-        errors.extend(stage_errors)
+    if errors:
+        return (False, errors, warnings)
+
+    stage1_errors, stage1_warnings = check_stage1_outputs(root)
+    warnings.extend(stage1_warnings)
+    if require_stage1 and stage1_warnings:
+        errors.append(f"Stage 1 outputs missing. Run: {INGESTION_COMMAND}")
+    errors.extend(stage1_errors)
+
+    if not errors and not stage1_warnings:
+        stage2_errors, stage2_warnings = check_stage2_outputs(root)
+        warnings.extend(stage2_warnings)
+        if require_stage2 and stage2_warnings:
+            errors.append(f"Stage 2 outputs missing. Run: {BARYONIC_COMMAND}")
+        errors.extend(stage2_errors)
 
     return (len(errors) == 0, errors, warnings)
 
@@ -162,11 +226,29 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--structure-only",
         action="store_true",
-        help="Check repository structure only (skip Stage 1 output checks)",
+        help="Check repository structure only (skip stage output checks)",
+    )
+    parser.add_argument(
+        "--skip-stage2",
+        action="store_true",
+        help="Do not require Stage 2 baryonic-only outputs",
     )
     args = parser.parse_args(argv)
 
-    ok, errors, warnings = run_validation(require_stage1=not args.structure_only)
+    if args.structure_only:
+        errors = check_structure()
+        if errors:
+            print("Smoke validation FAILED:", file=sys.stderr)
+            for msg in errors:
+                print(f"  - {msg}", file=sys.stderr)
+            return 1
+        print("Smoke validation PASSED: repository structure OK.")
+        return 0
+
+    ok, errors, warnings = run_validation(
+        require_stage1=True,
+        require_stage2=not args.skip_stage2,
+    )
 
     for msg in warnings:
         print(f"NOTE: {msg}")
@@ -177,12 +259,12 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  - {msg}", file=sys.stderr)
         return 1
 
-    if warnings and args.structure_only:
-        print("Smoke validation PASSED: repository structure OK (Stage 1 outputs not checked).")
-    elif warnings:
-        print("Smoke validation PASSED: repository structure OK.")
-    else:
+    if any("Stage 2" in w for w in warnings):
         print("Smoke validation PASSED: repository structure and Stage 1 outputs OK.")
+    else:
+        print(
+            "Smoke validation PASSED: repository structure, Stage 1, and Stage 2 outputs OK."
+        )
     return 0
 
 
