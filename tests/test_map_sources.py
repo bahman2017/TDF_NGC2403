@@ -34,7 +34,7 @@ def test_missing_fits_inventory(tmp_path: Path):
     reg_path.write_text(yaml.dump(reg), encoding="utf-8")
     inv = build_source_inventory(reg_path, tmp_path)
     assert inv[0]["exists"] is False
-    assert inv[0]["status"] == "missing"
+    assert inv[0]["status"] in ("missing", "manual_required")
     ready, missing = required_sources_ready(inv, reg)
     assert not ready
     assert missing

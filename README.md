@@ -172,6 +172,18 @@ python -m src.tau_map_2d --config configs/ngc2403_tau_map_2d.yaml --build-map
 
 Missing FITS files are **expected** until downloaded. Production code does **not** substitute synthetic maps.
 
+### Data acquisition (Stage 6A)
+
+Stage and verify real public FITS before building the τ-map:
+
+```bash
+python -m src.data_ingestion.ngc2403_2d_acquire --config configs/ngc2403_tau_map_2d.yaml --check
+python -m src.data_ingestion.ngc2403_2d_acquire --config configs/ngc2403_tau_map_2d.yaml --verify
+python scripts/stage_ngc2403_2d_data.py --config configs/ngc2403_tau_map_2d.yaml --check
+```
+
+See `docs/ngc2403_2d_data_acquisition.md`. **Stage 6 `--build-map` remains pending until FITS are verified.**
+
 ### Generated files (after successful `--build-map`)
 
 | File | Description |
@@ -256,6 +268,7 @@ python -m src.tau_map_2d --config configs/ngc2403_tau_map_2d.yaml --check-data
 - **Stage 4 (MOND/RAR baselines):** complete
 - **Stage 5 (raw τ-gradient reconstruction):** complete
 - **Stage 6 (real 2D τ-map scaffold):** implemented; FITS inputs pending until staged locally
+- **Stage 6A (2D FITS acquisition):** implemented
 - **Stages 7–10:** pending
 
 ## Documentation

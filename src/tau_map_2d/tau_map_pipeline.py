@@ -16,14 +16,8 @@ import numpy as np
 import yaml
 
 from src.data_ingestion.fits_maps import write_fits_map
-from src.data_ingestion.map_sources import (
-    INVENTORY_COLUMNS,
-    build_source_inventory,
-    load_registry,
-    required_sources_ready,
-    resolve_path,
-    sha256_file,
-)
+from src.data_ingestion.map_sources import load_registry, resolve_path, sha256_file
+from src.data_ingestion.ngc2403_2d_acquire import run_check as run_acquire_check
 from src.tau_map_2d.freeze import write_frozen_manifest
 from src.tau_map_2d.grid_geometry import (
     GridGeometry,
@@ -142,25 +136,8 @@ def write_data_status_report(
 
 
 def run_check_data(config_path: Path, *, repo_root: Path | None = None) -> dict[str, Any]:
-    root = repo_root or REPO_ROOT
-    cfg = load_config(config_path)
-    registry_path = resolve_path(
-        cfg.get("inputs", {}).get(
-            "source_registry",
-            "data/raw/ngc2403_2d/manifest/ngc2403_2d_source_registry.yaml",
-        ),
-        root,
-    )
-    registry = load_registry(registry_path)
-    inventory = build_source_inventory(registry_path, root)
-    ready, missing = required_sources_ready(inventory, registry)
-
-    out_cfg = cfg.get("outputs", {})
-    inv_csv = resolve_path(out_cfg["source_inventory_csv"], root)
-    status_md = resolve_path(out_cfg["data_status_report_md"], root)
-    write_csv(inv_csv, inventory, INVENTORY_COLUMNS)
-    write_data_status_report(status_md, inventory=inventory, ready=ready, missing=missing, map_built=False)
-    return {"ready": ready, "missing": missing, "inventory_csv": inv_csv, "data_status_md": status_md}
+    """Delegate to Stage 6A acquisition check (inventory + status report)."""
+    return run_acquire_check(config_path, repo_root=repo_root)
 
 
 def _plot_maps(
@@ -419,16 +396,7 @@ def run_build_map(config_path: Path, *, repo_root: Path | None = None) -> dict[s
         repo_root=root,
     )
 
-    status_md = resolve_path(out["data_status_report_md"], root)
-    reg_path = resolve_path(
-        cfg.get("inputs", {}).get(
-            "source_registry",
-            "data/raw/ngc2403_2d/manifest/ngc2403_2d_source_registry.yaml",
-        ),
-        root,
-    )
-    inventory = build_source_inventory(reg_path, root)
-    write_data_status_report(status_md, inventory=inventory, ready=True, missing=[], map_built=True)
+    run_acquire_check(config_path, repo_root=root, map_built=True)
 
     return {
         "radial_profile_csv": radial_csv,

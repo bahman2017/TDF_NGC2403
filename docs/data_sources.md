@@ -103,8 +103,11 @@ Policy:
 Check data:
 
 ```bash
-python -m src.tau_map_2d --config configs/ngc2403_tau_map_2d.yaml --check-data
+python -m src.data_ingestion.ngc2403_2d_acquire --config configs/ngc2403_tau_map_2d.yaml --check
+python -m src.data_ingestion.ngc2403_2d_acquire --config configs/ngc2403_tau_map_2d.yaml --verify
 ```
+
+Full guide: `docs/ngc2403_2d_data_acquisition.md`
 
 ## Lensing / deflection (Stage 8, future)
 

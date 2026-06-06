@@ -16,6 +16,12 @@ geometry:
   position_angle_deg: 89.0
   geometry_source: "placeholder PA; inclination from configs/ngc2403_radial.yaml if null"
 
+data_acquisition:
+  enabled: true
+  check_command: python -m src.data_ingestion.ngc2403_2d_acquire --config configs/ngc2403_tau_map_2d.yaml --check
+  verify_command: python -m src.data_ingestion.ngc2403_2d_acquire --config configs/ngc2403_tau_map_2d.yaml --verify
+  stage_script: scripts/stage_ngc2403_2d_data.py
+
 inputs:
   hi_moment0_fits: data/raw/ngc2403_2d/hi/ngc2403_hi_moment0.fits
   stellar_ir_36um_fits: data/raw/ngc2403_2d/stellar_ir/ngc2403_irac_36um.fits

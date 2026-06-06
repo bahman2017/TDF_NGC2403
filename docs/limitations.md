@@ -2,8 +2,8 @@
 
 ## Current limitations (through Stage 6)
 
+- **FITS staging required** — map cannot be interpreted until real HI + IRAC files are verified (Stage 6A)
 - **First real 2D τ-map** — normalized baryonic proxy; physical unit calibration incomplete
-- **FITS staging required** — map not built until real HI + IRAC files are local
 - **Raw τ-gradient only (Stage 5)** — no radial k-knot smoothing
 - **No lensing prediction yet** — frozen map must not be retuned for lensing later
 - **Fixed M/L, fixed κ_τ/μ_τ/K_g** in Stage 6 config

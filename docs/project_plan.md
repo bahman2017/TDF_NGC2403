@@ -65,6 +65,15 @@ This document defines the implementation stages for the TDF_NGC2403 companion re
 - [ ] Requires locally staged real FITS (not committed)
 - [ ] No k-knot smoothing; no separate halo; no lensing yet
 
+## Stage 6A: 2D FITS acquisition and verification
+
+- [x] Source registry with manual download instructions
+- [x] `--check`, `--download`, `--verify` CLI
+- [x] Checksum and FITS identity verification
+- [x] `scripts/stage_ngc2403_2d_data.py` wrapper
+- [x] `docs/ngc2403_2d_data_acquisition.md`
+- [ ] Real THINGS HI + IRAC FITS staged locally (operator task)
+
 ## Stage 7: Frozen-map validation / radial projection audit
 
 - Verify radial consistency of frozen 2D map

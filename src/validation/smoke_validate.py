@@ -102,6 +102,14 @@ REQUIRED_FILES = [
     "tests/test_tau_2d_radial_projection.py",
     "tests/test_tau_2d_freeze.py",
     "tests/test_tau_map_2d_pipeline.py",
+    "docs/ngc2403_2d_data_acquisition.md",
+    "scripts/stage_ngc2403_2d_data.py",
+    "src/data_ingestion/ngc2403_2d_acquire.py",
+    "src/data_ingestion/ngc2403_2d_manifest.py",
+    "src/data_ingestion/ngc2403_2d_verify.py",
+    "tests/test_ngc2403_2d_acquire.py",
+    "tests/test_ngc2403_2d_manifest.py",
+    "tests/test_ngc2403_2d_verify.py",
     "data/raw/sparc/README.md",
 ]
 
@@ -171,6 +179,9 @@ STAGE5_OUTPUTS = [
 
 TAU_MAP_2D_COMMAND = (
     "python -m src.tau_map_2d --config configs/ngc2403_tau_map_2d.yaml --check-data"
+)
+STAGE6A_COMMAND = (
+    "python -m src.data_ingestion.ngc2403_2d_acquire --config configs/ngc2403_tau_map_2d.yaml --check"
 )
 
 STAGE6_OUTPUTS = [
@@ -425,7 +436,8 @@ def check_stage6_outputs(repo_root: Path | None = None) -> tuple[list[str], list
             warnings.extend(
                 [
                     "Stage 6 real 2D τ-map: data pending. Run:",
-                    f"    {TAU_MAP_2D_COMMAND}",
+                    f"    {STAGE6A_COMMAND}",
+                    f"    or {TAU_MAP_2D_COMMAND}",
                 ]
             )
         else:
