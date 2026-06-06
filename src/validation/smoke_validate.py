@@ -84,6 +84,24 @@ REQUIRED_FILES = [
     "tests/test_tau_gradient.py",
     "tests/test_tau_radial_reconstruction.py",
     "tests/test_stage5_tau_outputs.py",
+    "data/raw/ngc2403_2d/README.md",
+    "data/raw/ngc2403_2d/manifest/ngc2403_2d_source_registry.yaml",
+    "src/data_ingestion/map_sources.py",
+    "src/data_ingestion/fits_maps.py",
+    "src/tau_map_2d/source_map.py",
+    "src/tau_map_2d/grid_geometry.py",
+    "src/tau_map_2d/pde_solver.py",
+    "src/tau_map_2d/tau_map_pipeline.py",
+    "src/tau_map_2d/radial_projection.py",
+    "src/tau_map_2d/freeze.py",
+    "src/tau_map_2d/__main__.py",
+    "tests/test_map_sources.py",
+    "tests/test_fits_maps.py",
+    "tests/test_tau_2d_source_map.py",
+    "tests/test_tau_2d_pde_solver.py",
+    "tests/test_tau_2d_radial_projection.py",
+    "tests/test_tau_2d_freeze.py",
+    "tests/test_tau_map_2d_pipeline.py",
     "data/raw/sparc/README.md",
 ]
 
@@ -149,6 +167,21 @@ STAGE5_OUTPUTS = [
     "outputs/figures/ngc2403_tau_profile_raw.png",
     "outputs/figures/ngc2403_tau_reconstructed_rotation_check.png",
     "outputs/figures/ngc2403_tau_missing_acceleration_check.png",
+]
+
+TAU_MAP_2D_COMMAND = (
+    "python -m src.tau_map_2d --config configs/ngc2403_tau_map_2d.yaml --check-data"
+)
+
+STAGE6_OUTPUTS = [
+    "outputs/tables/ngc2403_tau_map_2d_source_inventory.csv",
+    "outputs/reports/ngc2403_tau_map_2d_data_status.md",
+    "outputs/tables/ngc2403_tau_map_2d_radial_profile.csv",
+    "outputs/tables/ngc2403_tau_map_2d_metrics.csv",
+    "outputs/reports/ngc2403_tau_map_2d_report.md",
+    "outputs/maps/ngc2403_tau_map_2d.fits",
+    "outputs/maps/ngc2403_frozen_tau_map_manifest.json",
+    "outputs/figures/ngc2403_tau_map_2d.png",
 ]
 
 
@@ -378,6 +411,56 @@ def check_stage5_outputs(repo_root: Path | None = None) -> tuple[list[str], list
     return errors, warnings
 
 
+def check_stage6_outputs(repo_root: Path | None = None) -> tuple[list[str], list[str]]:
+    """Return (errors, warnings) for Stage 6 real 2D τ-map artifacts."""
+    root = repo_root or REPO_ROOT
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    map_fits = root / STAGE6_OUTPUTS[5]
+    if not map_fits.is_file():
+        inv = root / STAGE6_OUTPUTS[0]
+        status = root / STAGE6_OUTPUTS[1]
+        if not inv.is_file() or not status.is_file():
+            warnings.extend(
+                [
+                    "Stage 6 real 2D τ-map: data pending. Run:",
+                    f"    {TAU_MAP_2D_COMMAND}",
+                ]
+            )
+        else:
+            warnings.append(
+                "Stage 6 real 2D τ-map not built (FITS inputs likely missing). "
+                f"See {STAGE6_OUTPUTS[1]}. Run --build-map when FITS are staged."
+            )
+        return errors, warnings
+
+    missing = [rel for rel in STAGE6_OUTPUTS if not (root / rel).is_file()]
+    if missing:
+        errors.extend([f"Stage 6 incomplete: missing {rel}" for rel in missing])
+
+    report_path = root / STAGE6_OUTPUTS[4]
+    if report_path.is_file():
+        text = report_path.read_text(encoding="utf-8").lower()
+        if "no lensing" not in text:
+            errors.append("Stage 6 report missing no-lensing disclaimer")
+        if "not a final tdf claim" not in text:
+            errors.append("Stage 6 report missing TDF-claim disclaimer")
+
+    manifest_path = root / STAGE6_OUTPUTS[6]
+    if manifest_path.is_file():
+        with manifest_path.open(encoding="utf-8") as fh:
+            manifest = json.load(fh)
+        if "lensing" not in manifest.get("warning", "").lower():
+            errors.append("frozen manifest missing lensing warning")
+
+    fig_path = root / STAGE6_OUTPUTS[7]
+    if fig_path.is_file() and fig_path.stat().st_size < 100:
+        errors.append(f"{STAGE6_OUTPUTS[7]} appears empty")
+
+    return errors, warnings
+
+
 def run_validation(
     repo_root: Path | None = None,
     *,
@@ -399,6 +482,7 @@ def run_validation(
     stage2_warnings: list[str] = []
     stage3_warnings: list[str] = []
     stage4_warnings: list[str] = []
+    stage5_warnings: list[str] = []
     warnings.extend(stage1_warnings)
     if require_stage1 and stage1_warnings:
         errors.append(f"Stage 1 outputs missing. Run: {INGESTION_COMMAND}")
@@ -437,6 +521,18 @@ def run_validation(
         if require_stage5 and stage5_warnings:
             errors.append(f"Stage 5 outputs missing. Run: {TAU_COMMAND}")
         errors.extend(stage5_errors)
+
+    if (
+        not errors
+        and not stage1_warnings
+        and not stage2_warnings
+        and not stage3_warnings
+        and not stage4_warnings
+        and not stage5_warnings
+    ):
+        stage6_errors, stage6_warnings = check_stage6_outputs(root)
+        warnings.extend(stage6_warnings)
+        errors.extend(stage6_errors)
 
     return (len(errors) == 0, errors, warnings)
 
@@ -510,6 +606,8 @@ def main(argv: list[str] | None = None) -> int:
             print("Smoke validation PASSED: repository structure, Stages 1–4 outputs OK.")
     else:
         print("Smoke validation PASSED: repository structure, Stages 1–5 outputs OK.")
+    if any("Stage 6" in w for w in warnings):
+        print("NOTE: Stage 6 real 2D τ-map data pending or not built (see data status report).")
     return 0
 
 

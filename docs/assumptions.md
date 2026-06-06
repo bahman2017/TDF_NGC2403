@@ -20,6 +20,13 @@ Initial working assumptions for TDF_NGC2403. Revise as stages add empirical cons
 - When SPARC `e_Vobs` is zero or invalid, a configurable floor (`min_velocity_uncertainty_kms`, default 1.0 km/s) is used for χ² weighting and normalized residuals
 - Documented in metrics and baryonic-only report
 
+## Real 2D τ-map (Stage 6)
+
+- **Normalized source map** — HI + IRAC 3.6 µm combined as dimensionless proxy; not fully calibrated physical Σ_b yet
+- **Fixed field parameters:** κ_τ, μ_τ, K_g from config (distinct roles: stiffness vs projection)
+- **Optional single scalar** source_amplitude calibration to Stage 5 radial a_miss (parameter_count = 1); not a halo fit
+- **Frozen map** — same τ(x,y) must be used for later lensing; no separate lensing-only τ-field
+
 ## Raw τ-gradient reconstruction (Stage 5)
 
 - \(K_g^{\mathrm{internal}} = 1.0\) by default — **normalization convention only**

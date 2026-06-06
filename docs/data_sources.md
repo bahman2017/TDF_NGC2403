@@ -84,7 +84,29 @@ python -m src.data_ingestion --config configs/ngc2403_radial.yaml
 
 Downloads the mass-model table if not cached locally. Large raw files are gitignored.
 
-## Lensing / deflection (Stage 9, future)
+## 2D baryonic maps (Stage 6)
+
+Production τ-map construction requires **real public FITS** files staged locally:
+
+| Component | Path | Preferred source |
+|-----------|------|------------------|
+| HI moment-0 | `data/raw/ngc2403_2d/hi/ngc2403_hi_moment0.fits` | THINGS DR1 |
+| IRAC 3.6 µm | `data/raw/ngc2403_2d/stellar_ir/ngc2403_irac_36um.fits` | S4G / LVL / SINGS |
+
+Registry: `data/raw/ngc2403_2d/manifest/ngc2403_2d_source_registry.yaml`
+
+Policy:
+- Record SHA-256 checksums after download
+- Do not commit large FITS unless license-safe and small
+- Production pipeline **must not** substitute synthetic maps when FITS are missing
+
+Check data:
+
+```bash
+python -m src.tau_map_2d --config configs/ngc2403_tau_map_2d.yaml --check-data
+```
+
+## Lensing / deflection (Stage 8, future)
 
 NGC 2403 is not a strong lens. Weak-lensing constraints are limited; any Stage 9 comparison must state data limitations explicitly.
 

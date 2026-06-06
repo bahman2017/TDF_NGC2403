@@ -154,6 +154,36 @@ Requires Stage 2 baryonic profile.
 | `outputs/figures/ngc2403_tau_reconstructed_rotation_check.png` | v_obs vs τ-model check |
 | `outputs/figures/ngc2403_tau_missing_acceleration_check.png` | a_miss vs K_g dτ/dr |
 
+## Stage 6: Real 2D τ-map (map-based route)
+
+Build a **real 2D τ-map** from public HI + IRAC baryonic FITS maps via:
+
+Σ_b(x,y) → J_τ → τ(x,y) → ∇τ → g_τ
+
+**Not** k-knot radial smoothing. Requires locally staged FITS files (see `data/raw/ngc2403_2d/README.md`).
+
+```bash
+# Check data availability (always safe; writes inventory + status report)
+python -m src.tau_map_2d --config configs/ngc2403_tau_map_2d.yaml --check-data
+
+# Build map when required FITS are present
+python -m src.tau_map_2d --config configs/ngc2403_tau_map_2d.yaml --build-map
+```
+
+Missing FITS files are **expected** until downloaded. Production code does **not** substitute synthetic maps.
+
+### Generated files (after successful `--build-map`)
+
+| File | Description |
+|------|-------------|
+| `outputs/tables/ngc2403_tau_map_2d_source_inventory.csv` | FITS inventory |
+| `outputs/reports/ngc2403_tau_map_2d_data_status.md` | Data availability status |
+| `outputs/maps/ngc2403_tau_map_2d.fits` | Frozen τ-map |
+| `outputs/maps/ngc2403_frozen_tau_map_manifest.json` | Provenance manifest |
+| `outputs/reports/ngc2403_tau_map_2d_report.md` | Build report |
+
+No lensing prediction in this stage.
+
 ## Validation and tests
 
 After Stages 1–5:
@@ -205,7 +235,10 @@ python -m src.models.mond_baseline --config configs/ngc2403_radial.yaml
 # Stage 5: raw τ-gradient reconstruction (implemented)
 python -m src.tau_reconstruction --config configs/ngc2403_radial.yaml
 
-# Stage 6–7: τ smoothing / regularization (not yet implemented)
+# Stage 6: real 2D τ-map (implemented; FITS data pending until staged)
+python -m src.tau_map_2d --config configs/ngc2403_tau_map_2d.yaml --check-data
+
+# Stage 7: lensing from frozen τ-map (not yet implemented)
 
 # Stage 8: 2D τ-map (not yet implemented)
 # python -m src.tau_map_2d.build --config configs/ngc2403_tau_map_2d.yaml
@@ -222,7 +255,8 @@ python -m src.tau_reconstruction --config configs/ngc2403_radial.yaml
 - **Stage 3 (NFW/Burkert halo baselines):** complete
 - **Stage 4 (MOND/RAR baselines):** complete
 - **Stage 5 (raw τ-gradient reconstruction):** complete
-- **Stages 6–10:** pending
+- **Stage 6 (real 2D τ-map scaffold):** implemented; FITS inputs pending until staged locally
+- **Stages 7–10:** pending
 
 ## Documentation
 

@@ -1,6 +1,8 @@
 # Project plan — staged roadmap
 
-This document defines the implementation stages for the TDF_NGC2403 companion repository. **Current status: Stage 5 complete (raw τ-gradient reconstruction); Stages 6–10 pending.**
+This document defines the implementation stages for the TDF_NGC2403 companion repository. **Current status: Stage 6 real 2D τ-map scaffold implemented; FITS staging pending; Stages 7–10 pending.**
+
+**Direction change:** Stage 6 follows the TDF paper **map route** (Σ_b → J_τ → τ → ∇τ → g). The previously proposed k-knot radial smoothing stage is **cancelled**.
 
 ## Stage 0: Repository bootstrap
 
@@ -51,32 +53,31 @@ This document defines the implementation stages for the TDF_NGC2403 companion re
 - [x] CLI: `python -m src.tau_reconstruction --config configs/ngc2403_radial.yaml`
 - [ ] No smoothing, regularization, 2D map, or lensing in this stage
 
-## Stage 6: Radial τ-profile smoothing / regularization
+## Stage 6: Real 2D τ-map construction
 
-- Apply chosen smoothing (spline, Tikhonov, etc.) per config
-- Enforce monotonicity or boundary conditions as documented in `assumptions.md`
-- Output regularized \(\tau(r)\) to `data/processed/`
+- [x] Public FITS source registry and inventory
+- [x] Normalized HI + IRAC baryonic source map (dimensionless proxy)
+- [x] Static weak-field solve: (−κ_τ ∇² + μ_τ²) τ = S_τ
+- [x] ∇τ and g_τ = −K_g ∇τ maps
+- [x] Radial annulus projection vs Stage 5 missing acceleration
+- [x] Frozen τ-map manifest (for later lensing)
+- [x] CLI: `--check-data`, `--build-map`
+- [ ] Requires locally staged real FITS (not committed)
+- [ ] No k-knot smoothing; no separate halo; no lensing yet
 
-## Stage 7: Model comparison and holdout validation
+## Stage 7: Frozen-map validation / radial projection audit
 
-- Compare baryonic-only, NFW, Burkert, optional MOND/RAR, and TDF τ-reconstruction
-- Track parameter counts; use train/holdout or cross-validation where applicable
-- Summary tables and comparison figures in `outputs/`
+- Verify radial consistency of frozen 2D map
+- Document geometry sensitivity
+- Compare against Stage 3–5 baselines on equal footing
 
-## Stage 8: Constrained 2D τ-map
+## Stage 8: Lensing/deflection prediction from frozen τ-map
 
-- Extend regularized radial profile to axisymmetric 2D \(\tau(x,y)\)
-- Solve constrained field equation: \(\kappa_\tau \nabla^2\tau - V'(\tau) = J_\tau(x,y)\)
-- Config: `configs/ngc2403_tau_map_2d.yaml`
-
-## Stage 9: Frozen τ-map lensing / deflection prediction
-
-- **Freeze** the 2D τ-map from Stage 8 — no retuning for lensing
-- Predict deflection/lensing from \(g_\tau = -K_g \nabla\tau\)
-- Compare to available constraints (where public data exist)
+- **Freeze** the 2D τ-map from Stage 6 — no retuning for lensing
+- Predict deflection from g_τ = −K_g ∇τ
 - Config: `configs/ngc2403_lensing_prediction.yaml`
 
-## Stage 10: Reproducibility report and paper figures
+## Stage 9: Reproducibility report and paper figures
 
 - Single-command or scripted reproduction of all stages
 - Version-pinned dependencies and config hashes

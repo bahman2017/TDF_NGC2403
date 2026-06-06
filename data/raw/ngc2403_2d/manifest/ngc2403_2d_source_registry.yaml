@@ -1,0 +1,25 @@
+# NGC 2403 2D map source registry (Stage 6)
+# Update status and checksum_sha256 after staging local FITS files.
+
+sources:
+  - component: hi_moment0
+    preferred_source_name: "THINGS NGC 2403 HI moment-0 (or equivalent public HI map)"
+    source_url_or_landing_page: "https://www.astro.uni-bonn.de/~walterm/THINGS/DR1/"
+    citation_text: "Walter, F. et al. 2008, AJ, 136, 2563 (THINGS); verify exact product used"
+    license_or_access_note: "Public THINGS release; follow project citation requirements"
+    expected_local_path: data/raw/ngc2403_2d/hi/ngc2403_hi_moment0.fits
+    required: true
+    checksum_sha256: null
+    status: missing
+    notes: "Place THINGS or documented public HI moment-0 FITS here"
+
+  - component: stellar_ir_36um
+    preferred_source_name: "Spitzer IRAC 3.6 micron NGC 2403 (LVL/S4G/SINGS)"
+    source_url_or_landing_page: "https://irsa.ipac.caltech.edu/data/SPITZER/S4G/"
+    citation_text: "Sheth, K. et al. 2010, PASP, 122, 1397 (S4G); or LVL/SINGS as applicable"
+    license_or_access_note: "Public Spitzer archive; verify pipeline product"
+    expected_local_path: data/raw/ngc2403_2d/stellar_ir/ngc2403_irac_36um.fits
+    required: true
+    checksum_sha256: null
+    status: missing
+    notes: "Place IRAC 3.6 um surface-brightness or mass-proxy FITS here"

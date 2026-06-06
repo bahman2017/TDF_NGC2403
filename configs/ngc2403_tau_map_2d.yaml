@@ -1,40 +1,59 @@
-# NGC 2403 constrained 2D τ-map configuration (placeholder — Stage 0 bootstrap)
-# Stage 8: extend regularized radial τ(r) to τ(x,y)
+# NGC 2403 real 2D τ-map configuration (Stage 6)
+# Map route: Σ_b(x,y) → J_τ → τ(x,y) → ∇τ → g_τ
+# NOT k-knot radial smoothing.
 
 galaxy:
-  name: NGC2403
-
-input:
-  radial_tau_profile: data/processed/ngc2403_tau_radial.csv
-  radial_config: configs/ngc2403_radial.yaml
-  baryonic_surface_density: data/processed/ngc2403_baryonic_2d_placeholder.fits
-
-output:
-  tau_map_frozen: data/processed/ngc2403_tau_map_2d.fits
-  figures_dir: outputs/figures
-  reports_dir: outputs/reports
-
-field_equation:
-  # κ_τ ∇²τ - V'(τ) = J_τ
-  kappa_tau: 1.0               # dynamical stiffness — placeholder
-  potential_V: "placeholder"   # V(τ) form to be specified in theory docs
-  source_J_tau: "placeholder"
+  id: NGC2403
+  distance_mpc: 3.16
+  inclination_deg: null
+  position_angle_deg: null
+  center_ra_deg: null
+  center_dec_deg: null
+  geometry_source: pending_documentation
 
 geometry:
-  axisymmetric: true
-  grid_nx: 128
-  grid_ny: 128
-  extent_kpc: 30.0
-  pixel_scale_kpc: null        # derived from extent and grid
+  pixel_scale_kpc: 0.05
+  position_angle_deg: 89.0
+  geometry_source: "placeholder PA; inclination from configs/ngc2403_radial.yaml if null"
 
-constraints:
-  match_radial_profile: true   # τ(r) must match Stage 6 output at all azimuths
-  boundary_condition: "placeholder"
+inputs:
+  hi_moment0_fits: data/raw/ngc2403_2d/hi/ngc2403_hi_moment0.fits
+  stellar_ir_36um_fits: data/raw/ngc2403_2d/stellar_ir/ngc2403_irac_36um.fits
+  radial_reference_csv: outputs/tables/ngc2403_tau_gradient_profile.csv
+  source_registry: data/raw/ngc2403_2d/manifest/ngc2403_2d_source_registry.yaml
 
-tdf:
-  K_g: 1.0                     # must match frozen value from radial stage
-  use_same_K_g_as_radial: true
+source_map:
+  type: normalized_hi_plus_ir36
+  hi_weight: 1.0
+  stellar_weight: 1.0
+  robust_percentile_floor: 1.0
+  robust_percentile_ceiling: 99.0
+  source_amplitude_mode: calibrate_single_scalar_to_radial_a_miss
+  source_amplitude_fixed: 1.0
 
-smoothing:
-  spatial_regularization: "placeholder"
-  regularization_strength: null
+tau_field:
+  K_g_internal: 1.0
+  kappa_tau_internal: 1.0
+  mu_tau_internal: 0.05
+  boundary_condition: dirichlet_zero
+  solver: scipy_sparse
+
+outputs:
+  source_inventory_csv: outputs/tables/ngc2403_tau_map_2d_source_inventory.csv
+  data_status_report_md: outputs/reports/ngc2403_tau_map_2d_data_status.md
+  radial_profile_csv: outputs/tables/ngc2403_tau_map_2d_radial_profile.csv
+  metrics_csv: outputs/tables/ngc2403_tau_map_2d_metrics.csv
+  report_md: outputs/reports/ngc2403_tau_map_2d_report.md
+  maps:
+    source_map_fits: outputs/maps/ngc2403_baryonic_source_map.fits
+    tau_map_fits: outputs/maps/ngc2403_tau_map_2d.fits
+    tau_gx_fits: outputs/maps/ngc2403_tau_gx_map_2d.fits
+    tau_gy_fits: outputs/maps/ngc2403_tau_gy_map_2d.fits
+    tau_radial_accel_fits: outputs/maps/ngc2403_tau_acceleration_radial_map.fits
+    frozen_manifest_json: outputs/maps/ngc2403_frozen_tau_map_manifest.json
+  figures:
+    source_map_png: outputs/figures/ngc2403_baryonic_source_map.png
+    tau_map_png: outputs/figures/ngc2403_tau_map_2d.png
+    gradient_map_png: outputs/figures/ngc2403_tau_gradient_map_2d.png
+    radial_rotation_check_png: outputs/figures/ngc2403_tau_map_radial_rotation_check.png
+    radial_residuals_png: outputs/figures/ngc2403_tau_map_radial_residuals.png

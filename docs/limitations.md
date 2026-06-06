@@ -1,17 +1,16 @@
 # Limitations
 
-## Current limitations (through Stage 5)
+## Current limitations (through Stage 6)
 
-- **Raw τ-gradient only** — direct algebraic reconstruction; no smoothing or regularization
-- **K_g = 1 normalization** — not a calibrated physical constant in this stage
-- **MOND/RAR radial algebraic only** — canonical fixed a₀/g†; no a₀ fitting, no EFE
-- **Halo baselines** — effective NFW/Burkert forms; no c–M priors
-- **Fixed M/L** — no stellar population or inclination fitting
+- **First real 2D τ-map** — normalized baryonic proxy; physical unit calibration incomplete
+- **FITS staging required** — map not built until real HI + IRAC files are local
+- **Raw τ-gradient only (Stage 5)** — no radial k-knot smoothing
+- **No lensing prediction yet** — frozen map must not be retuned for lensing later
+- **Fixed M/L, fixed κ_τ/μ_τ/K_g** in Stage 6 config
 - **Single galaxy** — NGC 2403 only
-- **No 2D τ-map or lensing** in Stage 5
 - **This stage cannot support a TDF claim**
 
-## Stages 2–5 cannot support a TDF claim
+## Stages 2–6 cannot support a TDF claim
 
 The baryonic-only baseline quantifies rotation-curve residuals only. It does **not**:
 

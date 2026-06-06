@@ -1,1 +1,1 @@
-"""Constrained 2D τ-map construction (Stage 8 — not yet implemented)."""
+"""Real 2D τ-map construction from public baryonic maps (Stage 6)."""

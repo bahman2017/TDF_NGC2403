@@ -46,9 +46,17 @@ Hence the reconstruction identity:
 
 Integration (with boundary condition specified in config/assumptions) yields \(\tau(r)\).
 
-**Stage 5 (implemented):** raw direct reconstruction with cumulative trapezoidal integration, \(\tau(r_{\min}) = 0\), \(K_g^{\mathrm{internal}} = 1\). No smoothing or regularization. Later stages may smooth or extend to 2D.
+**Stage 5 (implemented):** raw direct reconstruction with cumulative trapezoidal integration, \(\tau(r_{\min}) = 0\), \(K_g^{\mathrm{internal}} = 1\). No smoothing or regularization.
 
-## Two-dimensional field equation (later stages)
+**Stage 6 (implemented):** real 2D map route from public FITS baryonic maps:
+
+\[
+\kappa_\tau \nabla^2\tau(x,y) - V'(\tau) = J_\tau(x,y), \quad V'(\tau)=\mu_\tau^2\tau
+\]
+
+Numerical form: \((-\kappa_\tau \nabla^2 + \mu_\tau^2)\,\tau = S_\tau\) with \(g_\tau = -K_g \nabla\tau\).
+
+## Two-dimensional field equation (Stage 6+)
 
 For the constrained 2D τ-map:
 
