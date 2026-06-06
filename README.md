@@ -25,11 +25,13 @@ This project **does not** claim that TDF disproves dark matter. All documentatio
 ## Reproducibility-first design
 
 - Configuration files in `configs/` drive each pipeline stage
-- Raw data live in `data/raw/`; processed products in `data/processed/`
-- Figures, tables, and reports are written to `outputs/` (not committed except `.gitkeep` placeholders)
+- Raw SPARC data live in `data/raw/sparc/`; processed products in `data/processed/`
+- Figures, tables, and reports are written to `outputs/` (generated locally; not committed except `.gitkeep`)
 - Staged roadmap in [`docs/project_plan.md`](docs/project_plan.md)
 
 ## Setup
+
+Requires Python 3.10+.
 
 ```bash
 python -m venv .venv
@@ -37,31 +39,57 @@ source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 ```
 
+## Stage 1: SPARC data ingestion
+
+Ingest, validate, and normalize public NGC 2403 radial data from SPARC mass models. **No model fitting is performed in this stage.**
+
+```bash
+python -m src.data_ingestion --config configs/ngc2403_radial.yaml
+# equivalent:
+python -m src.data_ingestion.ngc2403_ingest --config configs/ngc2403_radial.yaml
+```
+
+### Generated files (after ingestion)
+
+| File | Description |
+|------|-------------|
+| `data/processed/ngc2403_radial.csv` | Normalized radial table with baryonic and acceleration columns |
+| `data/processed/ngc2403_metadata.json` | Provenance and summary metadata |
+| `data/processed/ngc2403_ingestion_manifest.json` | Checksums, config, validation status |
+| `outputs/reports/ngc2403_data_ingestion_report.md` | Human-readable ingestion report |
+| `outputs/tables/ngc2403_data_preview.csv` | First rows preview |
+
+Raw SPARC files are cached under `data/raw/sparc/` (not committed). See [`data/raw/sparc/README.md`](data/raw/sparc/README.md).
+
 ## Validation and tests
 
-Structural checks (required folders, config files):
+After ingestion, structural and Stage 1 checks:
 
 ```bash
 python -m src.validation.smoke_validate
 ```
 
-Run the test suite:
+Structure only (no ingestion outputs required):
 
 ```bash
-python -m pytest
+python -m src.validation.smoke_validate --structure-only
 ```
 
-## Expected future workflow
-
-Once later stages are implemented, the intended command pattern is:
+Run the test suite (no network required):
 
 ```bash
-# Structural validation
-python -m src.validation.smoke_validate
-python -m pytest
+python -m pytest -v
+```
 
-# Stage 1: data ingestion (not yet implemented)
-# python -m src.data_ingestion.ingest --config configs/ngc2403_radial.yaml
+## Workflow (current and planned)
+
+```bash
+# Validation
+python -m src.validation.smoke_validate
+python -m pytest -v
+
+# Stage 1: SPARC ingestion (implemented)
+python -m src.data_ingestion --config configs/ngc2403_radial.yaml
 
 # Stage 2–7: radial models and τ reconstruction (not yet implemented)
 # python -m src.fitting.run_radial --config configs/ngc2403_radial.yaml
@@ -75,7 +103,9 @@ python -m pytest
 
 ## Current status
 
-**Bootstrap only (Stage 0).** Repository skeleton, documentation, configuration placeholders, and smoke validation are in place. No data ingestion, model fitting, τ reconstruction, or lensing prediction code has been implemented yet.
+- **Stage 0 (bootstrap):** complete
+- **Stage 1 (SPARC ingestion):** implemented — ingest and validate radial data only; no modeling
+- **Stages 2–10:** pending
 
 ## Documentation
 
@@ -83,7 +113,7 @@ python -m pytest
 |----------|-------------|
 | [`docs/project_plan.md`](docs/project_plan.md) | Staged roadmap |
 | [`docs/theory_summary.md`](docs/theory_summary.md) | TDF equations (K_g, κ_τ notation) |
-| [`docs/data_sources.md`](docs/data_sources.md) | Intended public data sources |
+| [`docs/data_sources.md`](docs/data_sources.md) | SPARC sources and column conventions |
 | [`docs/assumptions.md`](docs/assumptions.md) | Working assumptions |
 | [`docs/limitations.md`](docs/limitations.md) | Limitations and falsifiability |
 | [`docs/paper_notes.md`](docs/paper_notes.md) | Paper-ready conservative wording |

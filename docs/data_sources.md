@@ -1,52 +1,95 @@
 # Data sources
 
-**Status:** Documented only. No external data have been downloaded in the bootstrap stage.
+## Primary source: SPARC Newtonian mass models (Lelli+2016c)
 
-## Primary target: NGC 2403
+NGC 2403 radial data are ingested from the official **SPARC** public release of Newtonian mass models.
 
-NGC 2403 is a nearby Sc spiral (distance ≈ 3.2 Mpc) with extensive rotation-curve and baryonic mass literature suitable for SPARC-style analysis.
+| Resource | URL |
+|----------|-----|
+| SPARC homepage | https://astroweb.case.edu/SPARC/ |
+| Combined mass-model table | https://astroweb.case.edu/SPARC/MassModels_Lelli2016c.mrt |
+| Per-galaxy rotmod archive (fallback) | https://astroweb.case.edu/SPARC/Rotmod_LTG.zip |
+| Galaxy sample metadata | https://astroweb.case.edu/SPARC/Table1.mrt |
 
-## Intended public sources
+**Citation (required for publications):**
 
-### SPARC database
+> Lelli, F., McGaugh, S. S., & Schombert, J. M. 2016, AJ, 152, 157
 
-- **What:** Spitzer Photometry & Accurate Rotation Curves — 175 disk galaxies with homogeneous rotation curves and baryonic mass models
-- **Use:** Template for data format, units, and baryonic decomposition (stars + gas)
-- **NGC 2403:** Included in SPARC; rotation curve and \(v_{\mathrm{bar}}\) decomposition available
-- **Reference:** Lelli, McGaugh & Schombert (2016), AJ 152, 157
-- **Access:** Public catalog; URL to be pinned in Stage 1 ingestion script
+Also cite original rotation-curve sources listed in SPARC `Table1.mrt` when relevant.
 
-### Literature rotation curves
+## SPARC column conventions
 
-- Fraternali et al., de Blok & Bosma, and related HI/optical rotation-curve papers for NGC 2403
-- Use for cross-checks and uncertainty estimates
+Fixed-width table `MassModels_Lelli2016c.mrt` columns:
 
-### Baryonic mass models
+| SPARC | Units | Processed name |
+|-------|-------|----------------|
+| ID | — | `galaxy_id` (normalized, e.g. NGC2403) |
+| D | Mpc | `distance_mpc` |
+| R | kpc | `radius_kpc` |
+| Vobs | km/s | `v_obs_kms` |
+| e_Vobs | km/s | `v_obs_err_kms` |
+| Vgas | km/s | `v_gas_kms` |
+| Vdisk | km/s | `v_disk_ml1_kms` |
+| Vbul | km/s | `v_bulge_ml1_kms` |
+| SBdisk | L☉/pc² | `sb_disk_lsun_pc2` |
+| SBbul | L☉/pc² | `sb_bulge_lsun_pc2` |
 
-- Stellar mass from 3.6 μm photometry (SPARC convention)
-- Gas mass from HI surface density profiles
-- No separate dark matter component in TDF reconstruction path
+### Vgas helium factor
 
-### Lensing / deflection (Stage 9)
+SPARC **`Vgas` includes a factor 1.33** for cosmological helium. This is already applied in the source table; ingestion does not modify it.
 
-- NGC 2403 is not a strong lens; weak-lensing and satellite kinematics constraints are limited
-- Document which constraints are actually available before Stage 9 claims
-- Any lensing comparison must state data limitations explicitly
+### Vdisk / Vbul M/L convention
 
-## Local paths (after ingestion)
+**`Vdisk` and `Vbul` are given for stellar M/L = 1** at 3.6 μm (SPARC standard).
+
+This repository's default processed baryonic speed uses **M/L = 0.5** for disk and bulge:
+
+```
+v_bar_ml05 = sqrt(Vgas² + 0.5·Vdisk² + 0.5·Vbul²)
+```
+
+Raw velocity columns preserve SPARC sign; only squared terms enter the baryonic sum.
+
+### Derived accelerations (Stage 1)
+
+Internal units, not SI:
+
+```
+a_obs = v_obs² / r
+a_bar = v_bar_ml05² / r
+a_miss = a_obs - a_bar    (km²/s²/kpc)
+```
+
+## NGC 2403 extraction
+
+- SPARC identifier: **`NGC2403`** (ingestion normalizes `NGC 2403` → `NGC2403`)
+- All rows matching that ID in the mass-model table are extracted and sorted by radius
+- Distance taken from SPARC column D (≈ 3.16 Mpc)
+
+## Local paths
 
 | Role | Path |
 |------|------|
-| Raw downloads | `data/raw/` |
-| Processed curves | `data/processed/` |
-| Config input paths | `configs/ngc2403_radial.yaml` → `input.*` keys |
+| Raw SPARC cache | `data/raw/sparc/MassModels_Lelli2016c.mrt` |
+| Processed radial table | `data/processed/ngc2403_radial.csv` |
+| Metadata | `data/processed/ngc2403_metadata.json` |
+| Ingestion manifest | `data/processed/ngc2403_ingestion_manifest.json` |
+| Config | `configs/ngc2403_radial.yaml` → `ingestion.*` |
 
-## Provenance requirements (Stage 1+)
+## Ingestion command
 
-- Source URL, retrieval date, and file checksum in metadata sidecar
-- Version of SPARC or other catalog noted in `outputs/reports/`
-- No committed large binary data in git; `.gitignore` excludes `data/raw/*` except `.gitkeep`
+```bash
+python -m src.data_ingestion --config configs/ngc2403_radial.yaml
+```
 
-## Not downloaded yet
+Downloads the mass-model table if not cached locally. Large raw files are gitignored.
 
-Bootstrap stage does not fetch any of the above. Run ingestion only after explicit Stage 1 implementation and user approval of network access.
+## Lensing / deflection (Stage 9, future)
+
+NGC 2403 is not a strong lens. Weak-lensing constraints are limited; any Stage 9 comparison must state data limitations explicitly.
+
+## What Stage 1 does not do
+
+- No NFW, Burkert, MOND/RAR, or τ reconstruction
+- No scientific conclusions about dark matter or TDF
+- No synthetic replacement for missing public data

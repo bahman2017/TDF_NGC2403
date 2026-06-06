@@ -1,16 +1,29 @@
-# NGC 2403 radial pipeline configuration (placeholder — Stage 0 bootstrap)
-# Used for: data paths, baselines, τ-gradient reconstruction, regularization, validation
+# NGC 2403 radial pipeline configuration
+# Stage 1: SPARC ingestion | Stages 2–7: models and τ reconstruction (not yet implemented)
 
 galaxy:
   name: NGC2403
   common_name: "NGC 2403"
-  distance_mpc: 3.2          # placeholder; update from literature in Stage 1
-  inclination_deg: 62.0      # placeholder
+  distance_mpc: 3.16          # from SPARC mass models (updated at ingestion)
+  inclination_deg: 62.0       # literature placeholder for later stages
+
+ingestion:
+  galaxy_id: NGC2403
+  source_catalog: SPARC_Lelli2016c
+  raw_sparc_dir: data/raw/sparc
+  raw_mass_model_file: data/raw/sparc/MassModels_Lelli2016c.mrt
+  processed_radial_csv: data/processed/ngc2403_radial.csv
+  metadata_json: data/processed/ngc2403_metadata.json
+  manifest_json: data/processed/ngc2403_ingestion_manifest.json
+  ingestion_report: outputs/reports/ngc2403_data_ingestion_report.md
+  preview_csv: outputs/tables/ngc2403_data_preview.csv
+  stellar_ml_disk: 0.5
+  stellar_ml_bulge: 0.5
+  allow_download: true
 
 input:
-  rotation_curve: data/processed/ngc2403_rotation_curve.csv
-  baryonic_curve: data/processed/ngc2403_baryonic.csv
-  metadata: data/processed/ngc2403_provenance.json
+  rotation_curve: data/processed/ngc2403_radial.csv
+  metadata: data/processed/ngc2403_metadata.json
 
 output:
   tables_dir: outputs/tables
@@ -20,31 +33,35 @@ output:
   tau_radial_profile: data/processed/ngc2403_tau_radial.csv
 
 tdf:
-  # Gravitational projection coefficient — placeholder until calibrated
   K_g: 1.0
   K_g_units: "placeholder"
-  tau_boundary_condition: "tau_r0_zero"  # e.g. tau(r_min) = 0
+  tau_boundary_condition: "tau_r0_zero"
 
 smoothing:
-  method: "placeholder"        # e.g. spline, tikhonov, gaussian_process
+  method: "placeholder"
   regularization_strength: null
   enforce_monotonic_dtau: false
 
 baselines:
-  baryonic_only: true
-  nfw: true
-  burkert: true
-  mond_rar: false              # optional Stage 4
+  baryonic_only: false         # Stage 2 — not implemented
+  nfw: false                   # Stage 3 — not implemented
+  burkert: false               # Stage 3 — not implemented
+  mond_rar: false              # Stage 4 — not implemented
 
 fitting:
   radial_min_kpc: 0.5
-  radial_max_kpc: null         # use full extent of data
+  radial_max_kpc: null
   weight_by_uncertainty: true
   optimizer: "placeholder"
 
 validation:
+  min_rows: 1
+  min_radius_kpc: 0.0
+  max_radius_kpc: null
+  require_positive_v_obs: true
+  require_nonnegative_v_obs_err: true
   holdout_fraction: 0.2
-  holdout_method: "radial_bins"  # hold out outer radial bins
+  holdout_method: "radial_bins"
   random_seed: 42
   track_parameter_counts: true
   metrics:

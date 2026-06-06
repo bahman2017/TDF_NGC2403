@@ -1,20 +1,21 @@
 # Project plan — staged roadmap
 
-This document defines the implementation stages for the TDF_NGC2403 companion repository. **Current status: Stage 0 complete (bootstrap only).**
+This document defines the implementation stages for the TDF_NGC2403 companion repository. **Current status: Stage 1 complete (SPARC ingestion); Stages 2–10 pending.**
 
 ## Stage 0: Repository bootstrap
 
 - [x] Directory structure, documentation, config placeholders
 - [x] Minimal Python package (`pyproject.toml`)
 - [x] Smoke validation and pytest structural checks
-- [ ] No scientific computation yet
 
 ## Stage 1: Public data ingestion
 
-- Fetch or import SPARC-style rotation-curve and baryonic decomposition data for NGC 2403
-- Normalize units, radii, and uncertainties
-- Write processed tables to `data/processed/`
-- Provenance metadata in output headers
+- [x] SPARC mass-model loader (`MassModels_Lelli2016c.mrt`)
+- [x] NGC 2403 row extraction and identifier normalization
+- [x] Processed CSV with baryonic (M/L=0.5) and acceleration columns
+- [x] Metadata, manifest, and ingestion report
+- [x] CLI: `python -m src.data_ingestion --config configs/ngc2403_radial.yaml`
+- [ ] No model fitting in this stage
 
 ## Stage 2: Baryonic-only model
 
